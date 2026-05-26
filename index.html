@@ -11,15 +11,15 @@
   <main class="app" id="app">
     <header class="topbar">
       <div class="score-box">
-        <span class="label">Score</span>
+        <span class="label" data-i18n="score">Score</span>
         <strong id="score">0</strong>
       </div>
       <div class="score-box">
-        <span class="label">High</span>
+        <span class="label" data-i18n="high_score">High Score</span>
         <strong id="highScore">0</strong>
       </div>
       <div class="score-box">
-        <span class="label">Moedas</span>
+        <span class="label" data-i18n="coins">Coins</span>
         <strong id="coins">0</strong>
       </div>
     </header>
@@ -28,145 +28,153 @@
       <canvas id="gameCanvas" width="360" height="600" aria-label="Jogo da cobrinha"></canvas>
 
       <div class="overlay" id="startScreen">
-        <button id="devToolsBtn" class="dev-tools-btn" aria-label="Abrir Dev Tools">🛠</button>
-        <h1>Cobrinha Neon</h1>
-        <div class="start-tabs" role="tablist" aria-label="Abas iniciais">
-          <button id="tabPlayBtn" class="tab-btn active" role="tab" aria-selected="true">Início</button>
-          <button id="tabCustomizeBtn" class="tab-btn" role="tab" aria-selected="false">Customizar</button>
-          <button id="tabOptionsBtn" class="tab-btn" role="tab" aria-selected="false">Opções</button>
+        <button id="devToolsBtn" class="dev-tools-btn" aria-label="Dev Tools">🛠</button>
+        <h1 data-i18n="game_title">Snake Neon</h1>
+        <div id="mainMenuPanel">
+          <div class="main-menu-actions">
+            <button id="openPlayMenuBtn" class="btn" data-i18n="play">Play</button>
+            <button id="openCustomizeBtn" class="btn btn-secondary" data-i18n="customize">Customize</button>
+            <button id="openOptionsBtn" class="btn btn-secondary" data-i18n="options">Options</button>
+          </div>
         </div>
 
-        <div id="playTabPanel">
-          <p>Deslize para mover</p>
-          <p>Modo</p>
+        <div id="playTabPanel" class="hidden">
+          <p data-i18n="tap_to_start">Tap to start</p>
+          <p data-i18n="mode">Mode</p>
           <div class="difficulty-wrap" role="group" aria-label="Modo de jogo">
-            <button class="mode-btn active" data-mode="classic">Classico</button>
-            <button class="mode-btn" data-mode="wrap">Sem Paredes</button>
+            <button class="mode-btn active" data-mode="classic">Classic</button>
+            <button class="mode-btn" data-mode="wrap">No Walls</button>
           </div>
-          <p>Nivel</p>
+          <p data-i18n="difficulty">Difficulty</p>
           <div class="difficulty-wrap" role="group" aria-label="Nivel de dificuldade">
-            <button class="diff-btn active" data-difficulty="easy">Facil</button>
-            <button class="diff-btn" data-difficulty="medium">Medio</button>
-            <button class="diff-btn" data-difficulty="hard">Dificil</button>
+            <button class="diff-btn active" data-difficulty="easy">Easy</button>
+            <button class="diff-btn" data-difficulty="medium">Medium</button>
+            <button class="diff-btn" data-difficulty="hard">Hard</button>
             <button class="diff-btn" data-difficulty="hardcore">Hardcore</button>
           </div>
           <div class="mode-scores">
-            <p>Recorde Classico: <strong id="classicBest">0</strong></p>
-            <p>Recorde Sem Paredes: <strong id="wrapBest">0</strong></p>
+            <p><span data-i18n="classic_best">Classic Best</span>: <strong id="classicBest">0</strong></p>
+            <p><span data-i18n="wrap_best">No Walls Best</span>: <strong id="wrapBest">0</strong></p>
           </div>
-          <button id="playBtn" class="btn">Jogar</button>
+          <button id="playBtn" class="btn" data-i18n="start">Start</button>
+          <button id="backFromPlayBtn" class="btn btn-secondary" data-i18n="back_to_home">Back to Home</button>
         </div>
 
         <div id="customizeTabPanel" class="hidden">
           <div id="customizeCategoriesPanel">
-            <p>Categorias</p>
+            <p data-i18n="categories">Categories</p>
             <div class="custom-grid">
-              <button id="openBackgroundMenuBtn" class="custom-card">Background</button>
-              <button id="openSnakeMenuBtn" class="custom-card">Cobra</button>
-              <div class="custom-card">Melhorias</div>
-              <button id="openDotsMenuBtn" class="custom-card">Pontinhos</button>
+              <button id="openBackgroundMenuBtn" class="custom-card" data-i18n="background">Background</button>
+              <button id="openSnakeMenuBtn" class="custom-card" data-i18n="snake">Snake</button>
+              <div class="custom-card" data-i18n="upgrades">Upgrades</div>
+              <button id="openDotsMenuBtn" class="custom-card" data-i18n="dots">Dots</button>
             </div>
           </div>
 
           <div id="customizeBackgroundPanel" class="hidden">
-            <p class="custom-title">Background</p>
+            <p class="custom-title" data-i18n="background">Background</p>
             <div class="bg-options" role="group" aria-label="Opcoes de background">
-              <button class="bg-option-btn active" data-bg="base">Base</button>
-              <button class="bg-option-btn" data-bg="green">Verde</button>
-              <button class="bg-option-btn" data-bg="yellow">Amarela</button>
-              <button class="bg-option-btn" data-bg="red">Vermelha</button>
+              <button class="bg-option-btn active" data-bg="base" data-i18n="color_base">Base</button>
+              <button class="bg-option-btn" data-bg="green" data-i18n="color_green">Green</button>
+              <button class="bg-option-btn" data-bg="yellow" data-i18n="color_yellow">Yellow</button>
+              <button class="bg-option-btn" data-bg="red" data-i18n="color_red">Red</button>
             </div>
-            <button id="backFromBackgroundBtn" class="btn btn-secondary">Voltar</button>
+            <button id="backFromBackgroundBtn" class="btn btn-secondary" data-i18n="back">Back</button>
           </div>
 
           <div id="customizeSnakePanel" class="hidden">
-            <p class="custom-title">Cobra</p>
+            <p class="custom-title" data-i18n="snake">Snake</p>
             <div class="bg-options" role="group" aria-label="Opcoes de cor da cobra">
-              <button class="snake-option-btn active" data-snake="base">Base</button>
-              <button class="snake-option-btn" data-snake="green">Verde</button>
-              <button class="snake-option-btn" data-snake="yellow">Amarela</button>
-              <button class="snake-option-btn" data-snake="red">Vermelha</button>
+              <button class="snake-option-btn active" data-snake="base" data-i18n="color_base">Base</button>
+              <button class="snake-option-btn" data-snake="green" data-i18n="color_green">Green</button>
+              <button class="snake-option-btn" data-snake="yellow" data-i18n="color_yellow">Yellow</button>
+              <button class="snake-option-btn" data-snake="red" data-i18n="color_red">Red</button>
             </div>
-            <button id="backFromSnakeBtn" class="btn btn-secondary">Voltar</button>
+            <button id="backFromSnakeBtn" class="btn btn-secondary" data-i18n="back">Back</button>
           </div>
 
           <div id="customizeDotsPanel" class="hidden">
-            <p class="custom-title">Pontinhos</p>
+            <p class="custom-title" data-i18n="dots">Dots</p>
             <div class="difficulty-wrap" role="group" aria-label="Submenu de pontinhos">
-              <button id="openDotsColorMenuBtn" class="mode-btn active">Cor</button>
-              <button id="openDotsShapeMenuBtn" class="mode-btn">Formatos</button>
+              <button id="openDotsColorMenuBtn" class="mode-btn active" data-i18n="color">Color</button>
+              <button id="openDotsShapeMenuBtn" class="mode-btn" data-i18n="shapes">Shapes</button>
             </div>
             <div id="dotsColorPanel">
               <div class="bg-options" role="group" aria-label="Opcoes de cor dos pontinhos">
-                <button class="dot-option-btn active" data-dot="base">Base</button>
-                <button class="dot-option-btn" data-dot="green">Verde</button>
-                <button class="dot-option-btn" data-dot="yellow">Amarela</button>
-                <button class="dot-option-btn" data-dot="red">Vermelha</button>
+                <button class="dot-option-btn active" data-dot="base" data-i18n="color_base">Base</button>
+                <button class="dot-option-btn" data-dot="green" data-i18n="color_green">Green</button>
+                <button class="dot-option-btn" data-dot="yellow" data-i18n="color_yellow">Yellow</button>
+                <button class="dot-option-btn" data-dot="red" data-i18n="color_red">Red</button>
               </div>
             </div>
             <div id="dotsShapePanel" class="hidden">
               <div class="bg-options" role="group" aria-label="Opcoes de formato dos pontinhos">
-                <button class="dot-shape-btn active" data-dot-shape="circle">Circulo</button>
-                <button class="dot-shape-btn" data-dot-shape="square">Quadrado</button>
-                <button class="dot-shape-btn" data-dot-shape="triangle">Triangulo</button>
-                <button class="dot-shape-btn" data-dot-shape="hexagon">Hexagono</button>
+                <button class="dot-shape-btn active" data-dot-shape="circle" data-i18n="shape_circle">Circle</button>
+                <button class="dot-shape-btn" data-dot-shape="square" data-i18n="shape_square">Square</button>
+                <button class="dot-shape-btn" data-dot-shape="triangle" data-i18n="shape_triangle">Triangle</button>
+                <button class="dot-shape-btn" data-dot-shape="hexagon" data-i18n="shape_hexagon">Hexagon</button>
               </div>
             </div>
-            <button id="backFromDotsBtn" class="btn btn-secondary">Voltar</button>
+            <button id="backFromDotsBtn" class="btn btn-secondary" data-i18n="back">Back</button>
           </div>
+          <button id="backFromCustomizeBtn" class="btn btn-secondary" data-i18n="back_to_home">Back to Home</button>
         </div>
 
         <div id="optionsTabPanel" class="hidden">
-          <p>Opções</p>
-          <div class="mode-scores">
-            <p>Menu de opções em expansão.</p>
+          <p data-i18n="language">Language</p>
+          <div class="difficulty-wrap" role="group" aria-label="Selecao de idioma">
+            <button class="lang-btn active" data-lang="pt-BR" data-i18n="lang_pt">Português</button>
+            <button class="lang-btn" data-lang="en" data-i18n="lang_en">English</button>
+            <button class="lang-btn" data-lang="es" data-i18n="lang_es">Español</button>
           </div>
+          <button id="backFromOptionsBtn" class="btn btn-secondary" data-i18n="back_to_home">Back to Home</button>
         </div>
       </div>
 
       <div class="overlay hidden" id="devToolsScreen">
-        <h2>Dev Tools</h2>
+        <h2 data-i18n="dev_tools">Dev Tools</h2>
         <div class="difficulty-wrap" role="group" aria-label="Acoes Dev Tools">
-          <button id="devAddCoinsBtn" class="mode-btn">Adicionar moedas</button>
-          <button id="devUnlockAllBtn" class="mode-btn">Liberar tudo</button>
-          <button id="devLockAllBtn" class="mode-btn">Bloquear tudo</button>
-          <button id="devResetAllBtn" class="mode-btn">Zerar tudo</button>
+          <button id="devAddCoinsBtn" class="mode-btn" data-i18n="dev_add_coins">Add coins</button>
+          <button id="devUnlockAllBtn" class="mode-btn" data-i18n="dev_unlock_all">Unlock all</button>
+          <button id="devLockAllBtn" class="mode-btn" data-i18n="dev_lock_all">Lock all</button>
+          <button id="devResetAllBtn" class="mode-btn" data-i18n="dev_reset_all">Reset all</button>
         </div>
-        <button id="closeDevToolsBtn" class="btn btn-secondary">Fechar</button>
+        <button id="closeDevToolsBtn" class="btn btn-secondary" data-i18n="close">Close</button>
       </div>
 
       <div class="overlay hidden" id="gameOverScreen">
-        <h2>Game Over</h2>
-        <p>Score: <strong id="finalScore">0</strong></p>
-        <p>Moedas ganhas: <strong id="coinsGained">0</strong></p>
-        <p>Total de moedas: <strong id="totalCoins">0</strong></p>
-        <p>High Score: <strong id="finalHighScore">0</strong></p>
-        <p>Modo</p>
+        <h2 data-i18n="game_over">Game Over</h2>
+        <p><span data-i18n="score">Score</span>: <strong id="finalScore">0</strong></p>
+        <p><span data-i18n="coins_earned">Coins earned</span>: <strong id="coinsGained">0</strong></p>
+        <p><span data-i18n="coins_total">Total coins</span>: <strong id="totalCoins">0</strong></p>
+        <p><span data-i18n="high_score">High Score</span>: <strong id="finalHighScore">0</strong></p>
+        <p data-i18n="mode">Mode</p>
         <div class="difficulty-wrap" role="group" aria-label="Modo de jogo no game over">
-          <button class="mode-btn active" data-mode="classic">Classico</button>
-          <button class="mode-btn" data-mode="wrap">Sem Paredes</button>
+          <button class="mode-btn active" data-mode="classic">Classic</button>
+          <button class="mode-btn" data-mode="wrap">No Walls</button>
         </div>
-        <p>Dificuldade</p>
+        <p data-i18n="difficulty">Difficulty</p>
         <div class="difficulty-wrap" role="group" aria-label="Nivel de dificuldade no game over">
-          <button class="diff-btn active" data-difficulty="easy">Facil</button>
-          <button class="diff-btn" data-difficulty="medium">Medio</button>
-          <button class="diff-btn" data-difficulty="hard">Dificil</button>
+          <button class="diff-btn active" data-difficulty="easy">Easy</button>
+          <button class="diff-btn" data-difficulty="medium">Medium</button>
+          <button class="diff-btn" data-difficulty="hard">Hard</button>
           <button class="diff-btn" data-difficulty="hardcore">Hardcore</button>
         </div>
-        <button id="restartBtn" class="btn">Reiniciar</button>
-        <button id="backToMenuBtn" class="btn btn-secondary">Menu Inicial</button>
+        <button id="restartBtn" class="btn" data-i18n="restart">Restart</button>
+        <button id="backToMenuBtn" class="btn btn-secondary" data-i18n="menu_home">Home Menu</button>
       </div>
 
       <div class="overlay hidden" id="mobilePopup">
         <div class="popup-card">
-          <h3 id="popupTitle">Aviso</h3>
+          <h3 id="popupTitle" data-i18n="notice">Notice</h3>
           <p id="popupMessage">Mensagem</p>
-          <button id="popupOkBtn" class="btn">OK</button>
+          <button id="popupOkBtn" class="btn" data-i18n="ok">OK</button>
         </div>
       </div>
     </section>
   </main>
 
+  <script src="i18n.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

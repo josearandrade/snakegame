@@ -10,17 +10,11 @@
     hard: { baseStepMs: 135 },
     hardcore: { baseStepMs: 67.5 },
   };
-  const DIFFICULTY_LABELS = {
-    easy: "Facil",
-    medium: "Medio",
-    hard: "Dificil",
-    hardcore: "Hardcore",
-  };
   const DIFFICULTY_COSTS = {
     easy: 0,
-    medium: 10,
-    hard: 50,
-    hardcore: 100,
+    medium: 25,
+    hard: 75,
+    hardcore: 150,
   };
   const COIN_MULTIPLIERS = {
     easy: 1,
@@ -34,7 +28,8 @@
     classic: "snake_high_score_classic_v1",
     wrap: "snake_high_score_wrap_v1",
     coins: "snake_coins_v1",
-    unlockedDifficulties: "snake_unlocked_difficulties_v1",
+    unlockedStore: "snake_unlocked_store_v1",
+    language: "snake_language_v1",
   };
 
   // ===== DOM =====
@@ -60,12 +55,16 @@
   const popupTitleEl = document.getElementById("popupTitle");
   const popupMessageEl = document.getElementById("popupMessage");
   const popupOkBtn = document.getElementById("popupOkBtn");
-  const tabPlayBtn = document.getElementById("tabPlayBtn");
-  const tabCustomizeBtn = document.getElementById("tabCustomizeBtn");
-  const tabOptionsBtn = document.getElementById("tabOptionsBtn");
+  const mainMenuPanel = document.getElementById("mainMenuPanel");
   const playTabPanel = document.getElementById("playTabPanel");
+  const openPlayMenuBtn = document.getElementById("openPlayMenuBtn");
+  const openCustomizeBtn = document.getElementById("openCustomizeBtn");
+  const openOptionsBtn = document.getElementById("openOptionsBtn");
+  const backFromPlayBtn = document.getElementById("backFromPlayBtn");
   const customizeTabPanel = document.getElementById("customizeTabPanel");
   const optionsTabPanel = document.getElementById("optionsTabPanel");
+  const backFromCustomizeBtn = document.getElementById("backFromCustomizeBtn");
+  const backFromOptionsBtn = document.getElementById("backFromOptionsBtn");
   const customizeCategoriesPanel = document.getElementById("customizeCategoriesPanel");
   const customizeBackgroundPanel = document.getElementById("customizeBackgroundPanel");
   const customizeSnakePanel = document.getElementById("customizeSnakePanel");
@@ -91,6 +90,7 @@
   const snakeOptionButtons = Array.from(document.querySelectorAll(".snake-option-btn"));
   const dotOptionButtons = Array.from(document.querySelectorAll(".dot-option-btn"));
   const dotShapeButtons = Array.from(document.querySelectorAll(".dot-shape-btn"));
+  const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
 
   // ===== State =====
   let snake = [];
@@ -100,11 +100,13 @@
   let score = 0;
   let highScore = 0;
   let coins = 0;
-  let unlockedDifficulties = {
-    easy: true,
-    medium: false,
-    hard: false,
-    hardcore: false,
+  let unlockedStore = {
+    mode: { classic: true, wrap: false },
+    difficulty: { easy: true, medium: false, hard: false, hardcore: false },
+    background: { base: true, green: false, yellow: false, red: false },
+    snake: { base: true, green: false, yellow: false, red: false },
+    dotColor: { base: true, green: false, yellow: false, red: false },
+    dotShape: { circle: true, square: false, triangle: false, hexagon: false },
   };
   let difficulty = "easy";
   let gameMode = "classic";
@@ -117,6 +119,7 @@
   let snakeSkin = "base";
   let dotSkin = "base";
   let dotShape = "circle";
+  let language = "pt-BR";
 
   const BACKGROUND_COLORS = {
     base: "#0b1118",
@@ -136,6 +139,40 @@
     yellow: "#ffd84a",
     red: "#ff5a5a",
   };
+  const MODE_COSTS = { classic: 0, wrap: 250 };
+  const BACKGROUND_COSTS = { base: 0, green: 60, yellow: 120, red: 180 };
+  const SNAKE_COSTS = { base: 0, green: 80, yellow: 160, red: 240 };
+  const DOT_COLOR_COSTS = { base: 0, green: 50, yellow: 100, red: 150 };
+  const DOT_SHAPE_COSTS = { circle: 0, square: 70, triangle: 140, hexagon: 280 };
+  const DIFFICULTY_NAME_KEYS = {
+    easy: "difficulty_easy",
+    medium: "difficulty_medium",
+    hard: "difficulty_hard",
+    hardcore: "difficulty_hardcore",
+  };
+  const MODE_NAME_KEYS = {
+    classic: "mode_classic",
+    wrap: "mode_wrap",
+  };
+  const COLOR_NAME_KEYS = {
+    base: "color_base",
+    green: "color_green",
+    yellow: "color_yellow",
+    red: "color_red",
+  };
+  const SHAPE_NAME_KEYS = {
+    circle: "shape_circle",
+    square: "shape_square",
+    triangle: "shape_triangle",
+    hexagon: "shape_hexagon",
+  };
+
+  function tx(key, params) {
+    if (window.i18n && typeof window.i18n.t === "function") {
+      return window.i18n.t(key, params);
+    }
+    return key;
+  }
 
   // ===== Audio =====
   let audioCtx = null;
@@ -182,24 +219,61 @@
     localStorage.setItem(STORAGE_KEYS.coins, String(value));
   }
 
-  function loadUnlockedDifficulties() {
+  function loadUnlockedStore() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.unlockedDifficulties);
-      if (!raw) return { ...unlockedDifficulties };
+      const raw = localStorage.getItem(STORAGE_KEYS.unlockedStore);
+      if (!raw) return JSON.parse(JSON.stringify(unlockedStore));
       const parsed = JSON.parse(raw);
       return {
-        easy: true,
-        medium: Boolean(parsed.medium),
-        hard: Boolean(parsed.hard),
-        hardcore: Boolean(parsed.hardcore),
+        mode: { classic: true, wrap: Boolean(parsed?.mode?.wrap) },
+        difficulty: {
+          easy: true,
+          medium: Boolean(parsed?.difficulty?.medium),
+          hard: Boolean(parsed?.difficulty?.hard),
+          hardcore: Boolean(parsed?.difficulty?.hardcore),
+        },
+        background: {
+          base: true,
+          green: Boolean(parsed?.background?.green),
+          yellow: Boolean(parsed?.background?.yellow),
+          red: Boolean(parsed?.background?.red),
+        },
+        snake: {
+          base: true,
+          green: Boolean(parsed?.snake?.green),
+          yellow: Boolean(parsed?.snake?.yellow),
+          red: Boolean(parsed?.snake?.red),
+        },
+        dotColor: {
+          base: true,
+          green: Boolean(parsed?.dotColor?.green),
+          yellow: Boolean(parsed?.dotColor?.yellow),
+          red: Boolean(parsed?.dotColor?.red),
+        },
+        dotShape: {
+          circle: true,
+          square: Boolean(parsed?.dotShape?.square),
+          triangle: Boolean(parsed?.dotShape?.triangle),
+          hexagon: Boolean(parsed?.dotShape?.hexagon),
+        },
       };
     } catch {
-      return { ...unlockedDifficulties };
+      return JSON.parse(JSON.stringify(unlockedStore));
     }
   }
 
-  function saveUnlockedDifficulties() {
-    localStorage.setItem(STORAGE_KEYS.unlockedDifficulties, JSON.stringify(unlockedDifficulties));
+  function saveUnlockedStore() {
+    localStorage.setItem(STORAGE_KEYS.unlockedStore, JSON.stringify(unlockedStore));
+  }
+
+  function loadLanguage() {
+    const value = localStorage.getItem(STORAGE_KEYS.language);
+    if (value === "en" || value === "es" || value === "pt-BR") return value;
+    return "pt-BR";
+  }
+
+  function saveLanguage(value) {
+    localStorage.setItem(STORAGE_KEYS.language, value);
   }
 
   function saveHighScore(mode, value) {
@@ -215,10 +289,50 @@
   function updateDifficultyButtonsUI() {
     difficultyButtons.forEach((button) => {
       const key = button.dataset.difficulty;
-      const unlocked = Boolean(unlockedDifficulties[key]);
+      const unlocked = Boolean(unlockedStore.difficulty[key]);
       const cost = DIFFICULTY_COSTS[key] || 0;
-      const baseLabel = DIFFICULTY_LABELS[key] || key;
-      button.textContent = unlocked ? baseLabel : `${baseLabel} (${cost})`;
+      const baseLabel = tx(DIFFICULTY_NAME_KEYS[key] || key);
+      button.textContent = unlocked ? baseLabel : tx("locked_with_cost", { label: baseLabel, cost });
+      button.classList.toggle("locked", !unlocked);
+    });
+    modeButtons.forEach((button) => {
+      const key = button.dataset.mode;
+      const unlocked = Boolean(unlockedStore.mode[key]);
+      const baseLabel = tx(MODE_NAME_KEYS[key] || key);
+      const cost = MODE_COSTS[key] || 0;
+      button.textContent = unlocked ? baseLabel : tx("locked_with_cost", { label: baseLabel, cost });
+      button.classList.toggle("locked", !unlocked);
+    });
+    bgOptionButtons.forEach((button) => {
+      const key = button.dataset.bg;
+      const unlocked = Boolean(unlockedStore.background[key]);
+      const cost = BACKGROUND_COSTS[key] || 0;
+      const base = tx(COLOR_NAME_KEYS[key] || key);
+      button.textContent = unlocked ? base : tx("locked_with_cost", { label: base, cost });
+      button.classList.toggle("locked", !unlocked);
+    });
+    snakeOptionButtons.forEach((button) => {
+      const key = button.dataset.snake;
+      const unlocked = Boolean(unlockedStore.snake[key]);
+      const cost = SNAKE_COSTS[key] || 0;
+      const base = tx(COLOR_NAME_KEYS[key] || key);
+      button.textContent = unlocked ? base : tx("locked_with_cost", { label: base, cost });
+      button.classList.toggle("locked", !unlocked);
+    });
+    dotOptionButtons.forEach((button) => {
+      const key = button.dataset.dot;
+      const unlocked = Boolean(unlockedStore.dotColor[key]);
+      const cost = DOT_COLOR_COSTS[key] || 0;
+      const base = tx(COLOR_NAME_KEYS[key] || key);
+      button.textContent = unlocked ? base : tx("locked_with_cost", { label: base, cost });
+      button.classList.toggle("locked", !unlocked);
+    });
+    dotShapeButtons.forEach((button) => {
+      const key = button.dataset.dotShape;
+      const unlocked = Boolean(unlockedStore.dotShape[key]);
+      const cost = DOT_SHAPE_COSTS[key] || 0;
+      const base = tx(SHAPE_NAME_KEYS[key] || key);
+      button.textContent = unlocked ? base : tx("locked_with_cost", { label: base, cost });
       button.classList.toggle("locked", !unlocked);
     });
   }
@@ -226,6 +340,18 @@
   function updateModeBestUI() {
     classicBestEl.textContent = String(loadHighScore("classic"));
     wrapBestEl.textContent = String(loadHighScore("wrap"));
+  }
+
+  function setLanguage(nextLanguage) {
+    language = nextLanguage === "es" ? "es" : (nextLanguage === "en" ? "en" : "pt-BR");
+    saveLanguage(language);
+    if (window.i18n && typeof window.i18n.setLanguage === "function") {
+      window.i18n.setLanguage(language);
+    }
+    langButtons.forEach((button) => {
+      button.classList.toggle("active", button.dataset.lang === language);
+    });
+    updateDifficultyButtonsUI();
   }
 
   function openDevTools() {
@@ -247,22 +373,16 @@
     mobilePopup.classList.add("hidden");
   }
 
-  function setStartTab(tabName) {
-    const playActive = tabName === "play";
-    const customizeActive = tabName === "customize";
-    const optionsActive = tabName === "options";
+  function setStartView(viewName) {
+    const menuActive = viewName === "menu";
+    const playActive = viewName === "play";
+    const customizeActive = viewName === "customize";
+    const optionsActive = viewName === "options";
 
+    mainMenuPanel.classList.toggle("hidden", !menuActive);
     playTabPanel.classList.toggle("hidden", !playActive);
     customizeTabPanel.classList.toggle("hidden", !customizeActive);
     optionsTabPanel.classList.toggle("hidden", !optionsActive);
-
-    tabPlayBtn.classList.toggle("active", playActive);
-    tabCustomizeBtn.classList.toggle("active", customizeActive);
-    tabOptionsBtn.classList.toggle("active", optionsActive);
-
-    tabPlayBtn.setAttribute("aria-selected", playActive ? "true" : "false");
-    tabCustomizeBtn.setAttribute("aria-selected", customizeActive ? "true" : "false");
-    tabOptionsBtn.setAttribute("aria-selected", optionsActive ? "true" : "false");
 
     if (customizeActive) {
       setCustomizeMenu("categories");
@@ -281,6 +401,7 @@
 
   function setBoardBackground(nextBackground) {
     if (!BACKGROUND_COLORS[nextBackground]) return;
+    if (!unlockedStore.background[nextBackground]) return;
     boardBackground = nextBackground;
     document.documentElement.style.setProperty("--dynamic-bg", BACKGROUND_COLORS[boardBackground]);
     bgOptionButtons.forEach((button) => {
@@ -292,6 +413,7 @@
 
   function setSnakeSkin(nextSkin) {
     if (!SNAKE_COLORS[nextSkin]) return;
+    if (!unlockedStore.snake[nextSkin]) return;
     snakeSkin = nextSkin;
     snakeOptionButtons.forEach((button) => {
       button.classList.toggle("active", button.dataset.snake === snakeSkin);
@@ -301,6 +423,7 @@
 
   function setDotSkin(nextSkin) {
     if (!DOT_COLORS[nextSkin]) return;
+    if (!unlockedStore.dotColor[nextSkin]) return;
     dotSkin = nextSkin;
     dotOptionButtons.forEach((button) => {
       button.classList.toggle("active", button.dataset.dot === dotSkin);
@@ -310,6 +433,7 @@
 
   function setDotShape(nextShape) {
     if (!["circle", "square", "triangle", "hexagon"].includes(nextShape)) return;
+    if (!unlockedStore.dotShape[nextShape]) return;
     dotShape = nextShape;
     dotShapeButtons.forEach((button) => {
       button.classList.toggle("active", button.dataset.dotShape === dotShape);
@@ -354,7 +478,7 @@
 
   function setDifficulty(nextDifficulty) {
     if (!DIFFICULTY_SETTINGS[nextDifficulty]) return;
-    if (!unlockedDifficulties[nextDifficulty]) return;
+    if (!unlockedStore.difficulty[nextDifficulty]) return;
     difficulty = nextDifficulty;
     difficultyButtons.forEach((button) => {
       const isActive = button.dataset.difficulty === difficulty;
@@ -363,35 +487,65 @@
   }
 
   function tryUnlockDifficulty(nextDifficulty) {
-    if (unlockedDifficulties[nextDifficulty]) {
+    if (unlockedStore.difficulty[nextDifficulty]) {
       setDifficulty(nextDifficulty);
       return;
     }
 
     const cost = DIFFICULTY_COSTS[nextDifficulty] || 0;
     if (coins < cost) {
-      showMobilePopup("Moedas insuficientes", `Voce precisa de ${cost} moedas para desbloquear ${DIFFICULTY_LABELS[nextDifficulty]}.`);
+      showMobilePopup(
+        tx("insufficient_coins"),
+        tx("need_coins_unlock", { cost, item: tx(DIFFICULTY_NAME_KEYS[nextDifficulty]) })
+      );
       return;
     }
 
     coins -= cost;
-    unlockedDifficulties[nextDifficulty] = true;
+    unlockedStore.difficulty[nextDifficulty] = true;
     saveCoins(coins);
-    saveUnlockedDifficulties();
+    saveUnlockedStore();
     updateCoinsUI();
     setDifficulty(nextDifficulty);
   }
 
-  function setAllDifficultiesLocked(locked) {
-    unlockedDifficulties.easy = true;
-    unlockedDifficulties.medium = !locked;
-    unlockedDifficulties.hard = !locked;
-    unlockedDifficulties.hardcore = !locked;
-    if (!unlockedDifficulties[difficulty]) {
+  function tryUnlockStoreItem(type, key, costs, label, onSelect) {
+    if (unlockedStore[type][key]) {
+      onSelect(key);
+      return;
+    }
+    const cost = costs[key] || 0;
+    if (coins < cost) {
+      showMobilePopup(
+        tx("insufficient_coins"),
+        tx("need_coins_unlock", { cost, item: label })
+      );
+      return;
+    }
+    coins -= cost;
+    unlockedStore[type][key] = true;
+    saveCoins(coins);
+    saveUnlockedStore();
+    updateCoinsUI();
+    onSelect(key);
+  }
+
+  function setAllStoreLocked(locked) {
+    unlockedStore.mode = { classic: true, wrap: !locked };
+    unlockedStore.difficulty = { easy: true, medium: !locked, hard: !locked, hardcore: !locked };
+    unlockedStore.background = { base: true, green: !locked, yellow: !locked, red: !locked };
+    unlockedStore.snake = { base: true, green: !locked, yellow: !locked, red: !locked };
+    unlockedStore.dotColor = { base: true, green: !locked, yellow: !locked, red: !locked };
+    unlockedStore.dotShape = { circle: true, square: !locked, triangle: !locked, hexagon: !locked };
+    if (!unlockedStore.difficulty[difficulty]) {
       difficulty = "easy";
     }
-    saveUnlockedDifficulties();
+    if (!unlockedStore.mode[gameMode]) {
+      gameMode = "classic";
+    }
+    saveUnlockedStore();
     setDifficulty(difficulty);
+    setGameMode(gameMode);
     updateDifficultyButtonsUI();
   }
 
@@ -400,7 +554,7 @@
     saveCoins(coins);
     saveHighScore("classic", 0);
     saveHighScore("wrap", 0);
-    setAllDifficultiesLocked(true);
+    setAllStoreLocked(true);
     highScore = loadHighScore(gameMode);
     updateScoreUI();
     updateCoinsUI();
@@ -449,7 +603,7 @@
     running = false;
     gameOverScreen.classList.add("hidden");
     startScreen.classList.remove("hidden");
-    setStartTab("play");
+    setStartView("menu");
   }
 
   // ===== Input (Swipe) =====
@@ -699,36 +853,50 @@
   modeButtons.forEach((button) => {
     button.addEventListener("click", () => {
       if (running) return;
-      setGameMode(button.dataset.mode);
+      const key = button.dataset.mode;
+      const label = tx(MODE_NAME_KEYS[key] || key);
+      tryUnlockStoreItem("mode", key, MODE_COSTS, label, setGameMode);
     });
   });
   bgOptionButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      setBoardBackground(button.dataset.bg);
+      const key = button.dataset.bg;
+      tryUnlockStoreItem("background", key, BACKGROUND_COSTS, `${tx("background")} ${tx(COLOR_NAME_KEYS[key])}`, setBoardBackground);
     });
   });
   snakeOptionButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      setSnakeSkin(button.dataset.snake);
+      const key = button.dataset.snake;
+      tryUnlockStoreItem("snake", key, SNAKE_COSTS, `${tx("snake")} ${tx(COLOR_NAME_KEYS[key])}`, setSnakeSkin);
     });
   });
   dotOptionButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      setDotSkin(button.dataset.dot);
+      const key = button.dataset.dot;
+      tryUnlockStoreItem("dotColor", key, DOT_COLOR_COSTS, `${tx("dots")} ${tx(COLOR_NAME_KEYS[key])}`, setDotSkin);
     });
   });
   dotShapeButtons.forEach((button) => {
     button.addEventListener("click", () => {
-      setDotShape(button.dataset.dotShape);
+      const key = button.dataset.dotShape;
+      tryUnlockStoreItem("dotShape", key, DOT_SHAPE_COSTS, `${tx("shapes")} ${tx(SHAPE_NAME_KEYS[key])}`, setDotShape);
     });
   });
 
   playBtn.addEventListener("click", startGame);
   restartBtn.addEventListener("click", startGame);
   backToMenuBtn.addEventListener("click", backToMenu);
-  tabPlayBtn.addEventListener("click", () => setStartTab("play"));
-  tabCustomizeBtn.addEventListener("click", () => setStartTab("customize"));
-  tabOptionsBtn.addEventListener("click", () => setStartTab("options"));
+  openPlayMenuBtn.addEventListener("click", () => setStartView("play"));
+  openCustomizeBtn.addEventListener("click", () => setStartView("customize"));
+  openOptionsBtn.addEventListener("click", () => setStartView("options"));
+  backFromPlayBtn.addEventListener("click", () => setStartView("menu"));
+  backFromCustomizeBtn.addEventListener("click", () => setStartView("menu"));
+  backFromOptionsBtn.addEventListener("click", () => setStartView("menu"));
+  langButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      setLanguage(button.dataset.lang);
+    });
+  });
   openBackgroundMenuBtn.addEventListener("click", () => setCustomizeMenu("background"));
   openSnakeMenuBtn.addEventListener("click", () => setCustomizeMenu("snake"));
   openDotsMenuBtn.addEventListener("click", () => setCustomizeMenu("dots"));
@@ -746,10 +914,10 @@
     updateCoinsUI();
   });
   devUnlockAllBtn.addEventListener("click", () => {
-    setAllDifficultiesLocked(false);
+    setAllStoreLocked(false);
   });
   devLockAllBtn.addEventListener("click", () => {
-    setAllDifficultiesLocked(true);
+    setAllStoreLocked(true);
   });
   devResetAllBtn.addEventListener("click", () => {
     resetAllProgress();
@@ -771,22 +939,30 @@
   window.addEventListener("resize", render);
 
   // Initial UI
-  highScore = loadHighScore(gameMode);
-  coins = loadCoins();
-  unlockedDifficulties = loadUnlockedDifficulties();
-  highScoreEl.textContent = String(highScore);
-  updateCoinsUI();
-  updateModeBestUI();
-  if (!unlockedDifficulties[difficulty]) {
-    difficulty = "easy";
-  }
-  setDifficulty(difficulty);
-  setStartTab("play");
-  setCustomizeMenu("categories");
-  setBoardBackground("base");
-  setSnakeSkin("base");
-  setDotSkin("base");
-  setDotShape("circle");
-  setDotsSubmenu("color");
-  render();
+  Promise.resolve(window.i18n?.init?.()).then(() => {
+    highScore = loadHighScore(gameMode);
+    coins = loadCoins();
+    unlockedStore = loadUnlockedStore();
+    language = window.i18n?.getLanguage?.() || loadLanguage();
+    highScoreEl.textContent = String(highScore);
+    updateCoinsUI();
+    updateModeBestUI();
+    if (!unlockedStore.difficulty[difficulty]) {
+      difficulty = "easy";
+    }
+    if (!unlockedStore.mode[gameMode]) {
+      gameMode = "classic";
+    }
+    setDifficulty(difficulty);
+    setGameMode(gameMode);
+    setStartView("menu");
+    setCustomizeMenu("categories");
+    setBoardBackground("base");
+    setSnakeSkin("base");
+    setDotSkin("base");
+    setDotShape("circle");
+    setDotsSubmenu("color");
+    setLanguage(language);
+    render();
+  });
 })();

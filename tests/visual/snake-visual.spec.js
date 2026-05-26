@@ -64,9 +64,10 @@ test('snake visual flow', async ({ page }) => {
 
   await page.screenshot({ path: path.join(screenshotsDir, 'home.png') });
 
-  // Use sem paredes so the snake survives the 3-second capture reliably.
-  await page.getByRole('button', { name: 'Sem Paredes' }).first().click();
-  await page.getByRole('button', { name: 'Jogar' }).first().click();
+  await page.click('#openPlayMenuBtn');
+
+  // Use classico default to keep the visual flow stable even with store locks.
+  await page.click('#playBtn');
 
   await page.screenshot({ path: path.join(screenshotsDir, 'playing.png') });
 
@@ -89,7 +90,8 @@ test('snake visual flow', async ({ page }) => {
   // Force game over in classic mode by letting snake hit wall.
   await page.reload();
   await expect(page.locator('#startScreen')).toBeVisible();
-  await page.getByRole('button', { name: 'Jogar' }).first().click();
+  await page.click('#openPlayMenuBtn');
+  await page.click('#playBtn');
   await expect(page.locator('#gameOverScreen')).toBeVisible({ timeout: 7000 });
 
   await page.screenshot({ path: path.join(screenshotsDir, 'game-over.png') });

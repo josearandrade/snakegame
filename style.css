@@ -172,6 +172,18 @@ canvas {
   color: #041108;
 }
 
+.main-menu-actions {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.main-menu-actions .btn {
+  margin-top: 0;
+}
+
 .custom-grid {
   margin-top: 10px;
   width: 100%;
@@ -280,7 +292,8 @@ canvas {
 }
 
 .diff-btn,
-.mode-btn {
+.mode-btn,
+.lang-btn {
   flex: 1 1 140px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: #172231;
@@ -292,7 +305,8 @@ canvas {
 }
 
 .diff-btn.active,
-.mode-btn.active {
+.mode-btn.active,
+.lang-btn.active {
   background: #1fdd58;
   border-color: #1fdd58;
   color: #041108;
