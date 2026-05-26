@@ -477,6 +477,10 @@
     return 1 + upgrades.multiplierLevel;
   }
 
+  function getMinStepMsForCurrentSpeed() {
+    return MIN_STEP_MS / getSpeedMultiplier();
+  }
+
   function setLanguage(nextLanguage) {
     language = nextLanguage === "es" ? "es" : (nextLanguage === "en" ? "en" : "pt-BR");
     saveLanguage(language);
@@ -897,7 +901,7 @@
     const eatenIndex = foods.findIndex((point) => point.x === newHead.x && point.y === newHead.y);
     if (eatenIndex !== -1) {
       score += getPointMultiplier();
-      stepMs = Math.max(MIN_STEP_MS, stepMs - SPEED_UP_MS);
+      stepMs = Math.max(getMinStepMsForCurrentSpeed(), stepMs - SPEED_UP_MS);
       eatFx = 1;
       foods.splice(eatenIndex, 1);
       syncFoodCount();
