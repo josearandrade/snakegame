@@ -104,7 +104,7 @@
   let snake = [];
   let direction = { x: 1, y: 0 };
   let nextDirection = { x: 1, y: 0 };
-  let food = { x: 10, y: 10 };
+  let foods = [];
   let score = 0;
   let highScore = 0;
   let coins = 0;
@@ -525,7 +525,7 @@
     stepMs = DIFFICULTY_SETTINGS[difficulty].baseStepMs;
     accumulator = 0;
     eatFx = 0;
-    spawnFood();
+    resetFoods();
     updateScoreUI();
   }
 
@@ -719,13 +719,38 @@
   }
 
   // ===== Game Logic =====
+  function getTargetFoodCount() {
+    // Upgrade +1 ponto increases simultaneous collectible dots.
+    // Level 0 => 1 dot, level 4 => 5 dots.
+    return 1 + upgrades.plusPointLevel;
+  }
+
   function spawnFood() {
-    let valid = false;
-    while (!valid) {
-      food.x = Math.floor(Math.random() * GRID_COLS);
-      food.y = Math.floor(Math.random() * GRID_ROWS);
-      valid = !snake.some((part) => part.x === food.x && part.y === food.y);
+    let attempts = 0;
+    while (attempts < 500) {
+      attempts += 1;
+      const candidate = {
+        x: Math.floor(Math.random() * GRID_COLS),
+        y: Math.floor(Math.random() * GRID_ROWS),
+      };
+      const blockedBySnake = snake.some((part) => part.x === candidate.x && part.y === candidate.y);
+      const blockedByFood = foods.some((point) => point.x === candidate.x && point.y === candidate.y);
+      if (!blockedBySnake && !blockedByFood) {
+        foods.push(candidate);
+        return;
+      }
     }
+  }
+
+  function syncFoodCount() {
+    const target = getTargetFoodCount();
+    while (foods.length < target) spawnFood();
+    while (foods.length > target) foods.pop();
+  }
+
+  function resetFoods() {
+    foods = [];
+    syncFoodCount();
   }
 
   function tick() {
@@ -748,11 +773,13 @@
 
     snake.unshift(newHead);
 
-    if (newHead.x === food.x && newHead.y === food.y) {
-      score += 1 + upgrades.plusPointLevel;
+    const eatenIndex = foods.findIndex((point) => point.x === newHead.x && point.y === newHead.y);
+    if (eatenIndex !== -1) {
+      score += 1;
       stepMs = Math.max(MIN_STEP_MS, stepMs - SPEED_UP_MS);
       eatFx = 1;
-      spawnFood();
+      foods.splice(eatenIndex, 1);
+      syncFoodCount();
       beep(760, 0.05, "triangle", 0.05);
     } else {
       snake.pop();
@@ -826,14 +853,15 @@
 
     drawGrid(cellW, cellH);
 
-    // Food
-    const foodX = food.x * cellW + cellW / 2;
-    const foodY = food.y * cellH + cellH / 2;
+    // Foods
     const pulse = 1 + eatFx * 0.16;
     const radius = Math.min(cellW, cellH) * 0.28 * pulse;
-
     ctx.fillStyle = DOT_COLORS[dotSkin];
-    drawFoodShape(foodX, foodY, radius);
+    foods.forEach((foodPoint) => {
+      const foodX = foodPoint.x * cellW + cellW / 2;
+      const foodY = foodPoint.y * cellH + cellH / 2;
+      drawFoodShape(foodX, foodY, radius);
+    });
 
     // Snake with glow.
     ctx.shadowBlur = 11;
@@ -964,6 +992,7 @@
     upgrades.plusPointLevel += 1;
     saveCoins(coins);
     saveUpgrades();
+    syncFoodCount();
     updateCoinsUI();
     updateUpgradesUI();
   });
