@@ -337,7 +337,14 @@
   }
 
   function updateLivesUI() {
-    livesEl.textContent = String(lives);
+    const maxLives = 1 + upgrades.livesLevel;
+    livesEl.innerHTML = "";
+    for (let i = 1; i <= maxLives; i++) {
+      const heart = document.createElement("span");
+      heart.className = i <= lives ? "life-heart" : "life-heart off";
+      heart.textContent = "❤";
+      livesEl.appendChild(heart);
+    }
   }
 
   function updateDifficultyButtonsUI() {

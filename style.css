@@ -68,6 +68,24 @@ body {
   font-size: 24px;
 }
 
+.lives-hearts {
+  font-size: 20px;
+  letter-spacing: 2px;
+  min-height: 28px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.life-heart {
+  color: #ff4d5a;
+  text-shadow: 0 0 8px rgba(255, 77, 90, 0.45);
+}
+
+.life-heart.off {
+  color: rgba(255, 255, 255, 0.22);
+  text-shadow: none;
+}
+
 .game-wrap {
   position: relative;
   flex: 1;
