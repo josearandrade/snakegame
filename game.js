@@ -341,12 +341,15 @@
     updateDifficultyButtonsUI();
   }
 
-  function updateLivesUI() {
+  function updateLivesUI(lostLifeIndex = null) {
     const maxLives = 1 + upgrades.livesLevel;
     livesEl.innerHTML = "";
     for (let i = 1; i <= maxLives; i++) {
       const heart = document.createElement("span");
       heart.className = i <= lives ? "life-heart" : "life-heart off";
+      if (lostLifeIndex === i) {
+        heart.classList.add("lost");
+      }
       heart.textContent = "❤";
       livesEl.appendChild(heart);
     }
@@ -968,8 +971,9 @@
       endGame();
       return false;
     }
+    const lostLifeIndex = lives;
     lives -= 1;
-    updateLivesUI();
+    updateLivesUI(lostLifeIndex);
     snake = getSafeRespawnSnake();
     direction = { x: 1, y: 0 };
     nextDirection = { x: 1, y: 0 };

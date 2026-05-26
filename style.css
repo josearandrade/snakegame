@@ -86,6 +86,25 @@ body {
   text-shadow: none;
 }
 
+.life-heart.lost {
+  animation: heart-lost 260ms ease-out;
+}
+
+@keyframes heart-lost {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(0.35);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 .game-wrap {
   position: relative;
   flex: 1;
