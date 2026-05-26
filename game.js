@@ -472,6 +472,11 @@
     return 260 + level * 120;
   }
 
+  function getPointMultiplier() {
+    // Level 0 => 1x, level 1 => 2x ... level 9 => 10x.
+    return 1 + upgrades.multiplierLevel;
+  }
+
   function setLanguage(nextLanguage) {
     language = nextLanguage === "es" ? "es" : (nextLanguage === "en" ? "en" : "pt-BR");
     saveLanguage(language);
@@ -735,8 +740,7 @@
       highScore = storedHighScore;
     }
     const multiplier = COIN_MULTIPLIERS[difficulty] || 1;
-    const globalUpgradeMultiplier = 1 + upgrades.multiplierLevel;
-    const gained = score * multiplier * globalUpgradeMultiplier;
+    const gained = score * multiplier;
     coins += gained;
     saveCoins(coins);
     updateScoreUI();
@@ -892,7 +896,7 @@
 
     const eatenIndex = foods.findIndex((point) => point.x === newHead.x && point.y === newHead.y);
     if (eatenIndex !== -1) {
-      score += 1;
+      score += getPointMultiplier();
       stepMs = Math.max(MIN_STEP_MS, stepMs - SPEED_UP_MS);
       eatFx = 1;
       foods.splice(eatenIndex, 1);
