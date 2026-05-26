@@ -30,6 +30,7 @@
 
     <section class="game-wrap">
       <canvas id="gameCanvas" width="360" height="600" aria-label="Jogo da cobrinha"></canvas>
+      <button id="pauseBtn" class="pause-btn hidden" aria-label="Pause">II</button>
 
       <div class="overlay" id="startScreen">
         <button id="devToolsBtn" class="dev-tools-btn" aria-label="Dev Tools">🛠</button>
@@ -179,6 +180,12 @@
         </div>
         <button id="restartBtn" class="btn" data-i18n="restart">Restart</button>
         <button id="backToMenuBtn" class="btn btn-secondary" data-i18n="menu_home">Home Menu</button>
+      </div>
+
+      <div class="overlay hidden" id="pauseScreen">
+        <h2 data-i18n="pause">Pause</h2>
+        <button id="resumeBtn" class="btn" data-i18n="resume">Resume</button>
+        <button id="exitPauseBtn" class="btn btn-secondary" data-i18n="menu_home">Home Menu</button>
       </div>
 
       <div class="overlay hidden" id="mobilePopup">

@@ -59,6 +59,10 @@
   const closeDevToolsBtn = document.getElementById("closeDevToolsBtn");
   const startScreen = document.getElementById("startScreen");
   const gameOverScreen = document.getElementById("gameOverScreen");
+  const pauseScreen = document.getElementById("pauseScreen");
+  const pauseBtn = document.getElementById("pauseBtn");
+  const resumeBtn = document.getElementById("resumeBtn");
+  const exitPauseBtn = document.getElementById("exitPauseBtn");
   const mobilePopup = document.getElementById("mobilePopup");
   const popupTitleEl = document.getElementById("popupTitle");
   const popupMessageEl = document.getElementById("popupMessage");
@@ -131,6 +135,7 @@
   let difficulty = "easy";
   let gameMode = "classic";
   let running = false;
+  let paused = false;
   let stepMs = DIFFICULTY_SETTINGS[difficulty].baseStepMs;
   let accumulator = 0;
   let lastTime = 0;
@@ -476,6 +481,7 @@
     langButtons.forEach((button) => {
       button.classList.toggle("active", button.dataset.lang === language);
     });
+    pauseBtn.setAttribute("aria-label", tx("pause"));
     updateDifficultyButtonsUI();
   }
 
@@ -601,8 +607,11 @@
     initAudio();
     resetGame();
     running = true;
+    paused = false;
     startScreen.classList.add("hidden");
     gameOverScreen.classList.add("hidden");
+    pauseScreen.classList.add("hidden");
+    pauseBtn.classList.remove("hidden");
     lastTime = performance.now();
     requestAnimationFrame(loop);
   }
@@ -711,6 +720,9 @@
 
   function endGame() {
     running = false;
+    paused = false;
+    pauseBtn.classList.add("hidden");
+    pauseScreen.classList.add("hidden");
     if (navigator.vibrate) navigator.vibrate(120);
     beep(160, 0.15, "sawtooth", 0.08);
 
@@ -739,9 +751,25 @@
 
   function backToMenu() {
     running = false;
+    paused = false;
     gameOverScreen.classList.add("hidden");
+    pauseScreen.classList.add("hidden");
+    pauseBtn.classList.add("hidden");
     startScreen.classList.remove("hidden");
     setStartView("menu");
+  }
+
+  function pauseGame() {
+    if (!running || paused) return;
+    paused = true;
+    pauseScreen.classList.remove("hidden");
+  }
+
+  function resumeGame() {
+    if (!running || !paused) return;
+    paused = false;
+    pauseScreen.classList.add("hidden");
+    lastTime = performance.now();
   }
 
   // ===== Input (Swipe) =====
@@ -1069,6 +1097,11 @@
       render();
       return;
     }
+    if (paused) {
+      render();
+      requestAnimationFrame(loop);
+      return;
+    }
 
     const delta = now - lastTime;
     lastTime = now;
@@ -1196,6 +1229,9 @@
   playBtn.addEventListener("click", startGame);
   restartBtn.addEventListener("click", startGame);
   backToMenuBtn.addEventListener("click", backToMenu);
+  pauseBtn.addEventListener("click", pauseGame);
+  resumeBtn.addEventListener("click", resumeGame);
+  exitPauseBtn.addEventListener("click", backToMenu);
   openPlayMenuBtn.addEventListener("click", () => setStartView("play"));
   openCustomizeBtn.addEventListener("click", () => setStartView("customize"));
   openOptionsBtn.addEventListener("click", () => setStartView("options"));
@@ -1279,6 +1315,7 @@
     lives = 1 + upgrades.livesLevel;
     updateLivesUI();
     setLanguage(language);
+    pauseBtn.classList.add("hidden");
     render();
   });
 })();
