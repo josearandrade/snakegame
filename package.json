@@ -1,0 +1,19 @@
+{
+  "name": "gamecobrinha",
+  "version": "1.0.0",
+  "description": "",
+  "main": "game.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:visual": "playwright test tests/visual/snake-visual.spec.js",
+    "test:visual:headed": "playwright test tests/visual/snake-visual.spec.js --headed",
+    "test:visual:debug": "playwright test tests/visual/snake-visual.spec.js --debug"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.60.0"
+  }
+}

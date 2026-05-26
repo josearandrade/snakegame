@@ -10,11 +10,31 @@
     hard: { baseStepMs: 135 },
     hardcore: { baseStepMs: 67.5 },
   };
+  const DIFFICULTY_LABELS = {
+    easy: "Facil",
+    medium: "Medio",
+    hard: "Dificil",
+    hardcore: "Hardcore",
+  };
+  const DIFFICULTY_COSTS = {
+    easy: 0,
+    medium: 10,
+    hard: 50,
+    hardcore: 100,
+  };
+  const COIN_MULTIPLIERS = {
+    easy: 1,
+    medium: 2,
+    hard: 3,
+    hardcore: 5,
+  };
   const MIN_STEP_MS = 85;
   const SPEED_UP_MS = 4;
   const STORAGE_KEYS = {
     classic: "snake_high_score_classic_v1",
     wrap: "snake_high_score_wrap_v1",
+    coins: "snake_coins_v1",
+    unlockedDifficulties: "snake_unlocked_difficulties_v1",
   };
 
   // ===== DOM =====
@@ -22,25 +42,55 @@
   const ctx = canvas.getContext("2d");
   const scoreEl = document.getElementById("score");
   const highScoreEl = document.getElementById("highScore");
+  const coinsEl = document.getElementById("coins");
   const finalScoreEl = document.getElementById("finalScore");
+  const coinsGainedEl = document.getElementById("coinsGained");
+  const totalCoinsEl = document.getElementById("totalCoins");
   const finalHighScoreEl = document.getElementById("finalHighScore");
+  const devToolsBtn = document.getElementById("devToolsBtn");
+  const devToolsScreen = document.getElementById("devToolsScreen");
+  const devAddCoinsBtn = document.getElementById("devAddCoinsBtn");
+  const devUnlockAllBtn = document.getElementById("devUnlockAllBtn");
+  const devLockAllBtn = document.getElementById("devLockAllBtn");
+  const devResetAllBtn = document.getElementById("devResetAllBtn");
+  const closeDevToolsBtn = document.getElementById("closeDevToolsBtn");
   const startScreen = document.getElementById("startScreen");
   const gameOverScreen = document.getElementById("gameOverScreen");
+  const mobilePopup = document.getElementById("mobilePopup");
+  const popupTitleEl = document.getElementById("popupTitle");
+  const popupMessageEl = document.getElementById("popupMessage");
+  const popupOkBtn = document.getElementById("popupOkBtn");
   const tabPlayBtn = document.getElementById("tabPlayBtn");
   const tabCustomizeBtn = document.getElementById("tabCustomizeBtn");
+  const tabOptionsBtn = document.getElementById("tabOptionsBtn");
   const playTabPanel = document.getElementById("playTabPanel");
   const customizeTabPanel = document.getElementById("customizeTabPanel");
+  const optionsTabPanel = document.getElementById("optionsTabPanel");
   const customizeCategoriesPanel = document.getElementById("customizeCategoriesPanel");
   const customizeBackgroundPanel = document.getElementById("customizeBackgroundPanel");
+  const customizeSnakePanel = document.getElementById("customizeSnakePanel");
+  const customizeDotsPanel = document.getElementById("customizeDotsPanel");
   const openBackgroundMenuBtn = document.getElementById("openBackgroundMenuBtn");
+  const openSnakeMenuBtn = document.getElementById("openSnakeMenuBtn");
+  const openDotsMenuBtn = document.getElementById("openDotsMenuBtn");
+  const openDotsColorMenuBtn = document.getElementById("openDotsColorMenuBtn");
+  const openDotsShapeMenuBtn = document.getElementById("openDotsShapeMenuBtn");
+  const dotsColorPanel = document.getElementById("dotsColorPanel");
+  const dotsShapePanel = document.getElementById("dotsShapePanel");
   const backFromBackgroundBtn = document.getElementById("backFromBackgroundBtn");
+  const backFromSnakeBtn = document.getElementById("backFromSnakeBtn");
+  const backFromDotsBtn = document.getElementById("backFromDotsBtn");
   const playBtn = document.getElementById("playBtn");
   const restartBtn = document.getElementById("restartBtn");
+  const backToMenuBtn = document.getElementById("backToMenuBtn");
   const classicBestEl = document.getElementById("classicBest");
   const wrapBestEl = document.getElementById("wrapBest");
   const difficultyButtons = Array.from(document.querySelectorAll(".diff-btn"));
   const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
   const bgOptionButtons = Array.from(document.querySelectorAll(".bg-option-btn"));
+  const snakeOptionButtons = Array.from(document.querySelectorAll(".snake-option-btn"));
+  const dotOptionButtons = Array.from(document.querySelectorAll(".dot-option-btn"));
+  const dotShapeButtons = Array.from(document.querySelectorAll(".dot-shape-btn"));
 
   // ===== State =====
   let snake = [];
@@ -49,6 +99,13 @@
   let food = { x: 10, y: 10 };
   let score = 0;
   let highScore = 0;
+  let coins = 0;
+  let unlockedDifficulties = {
+    easy: true,
+    medium: false,
+    hard: false,
+    hardcore: false,
+  };
   let difficulty = "easy";
   let gameMode = "classic";
   let running = false;
@@ -57,12 +114,27 @@
   let lastTime = 0;
   let eatFx = 0;
   let boardBackground = "base";
+  let snakeSkin = "base";
+  let dotSkin = "base";
+  let dotShape = "circle";
 
   const BACKGROUND_COLORS = {
     base: "#0b1118",
     green: "#0f1a10",
     yellow: "#1d1a0b",
     red: "#1a0c0c",
+  };
+  const SNAKE_COLORS = {
+    base: { fill: "#41ff6b", glow: "rgba(65,255,107,0.45)" },
+    green: { fill: "#35e05c", glow: "rgba(53,224,92,0.45)" },
+    yellow: { fill: "#ffd84a", glow: "rgba(255,216,74,0.45)" },
+    red: { fill: "#ff5a5a", glow: "rgba(255,90,90,0.45)" },
+  };
+  const DOT_COLORS = {
+    base: "#ff4d5a",
+    green: "#62ff7c",
+    yellow: "#ffd84a",
+    red: "#ff5a5a",
   };
 
   // ===== Audio =====
@@ -101,9 +173,54 @@
     return Number.isFinite(value) ? value : 0;
   }
 
+  function loadCoins() {
+    const value = Number(localStorage.getItem(STORAGE_KEYS.coins) || 0);
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  function saveCoins(value) {
+    localStorage.setItem(STORAGE_KEYS.coins, String(value));
+  }
+
+  function loadUnlockedDifficulties() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.unlockedDifficulties);
+      if (!raw) return { ...unlockedDifficulties };
+      const parsed = JSON.parse(raw);
+      return {
+        easy: true,
+        medium: Boolean(parsed.medium),
+        hard: Boolean(parsed.hard),
+        hardcore: Boolean(parsed.hardcore),
+      };
+    } catch {
+      return { ...unlockedDifficulties };
+    }
+  }
+
+  function saveUnlockedDifficulties() {
+    localStorage.setItem(STORAGE_KEYS.unlockedDifficulties, JSON.stringify(unlockedDifficulties));
+  }
+
   function saveHighScore(mode, value) {
     const key = STORAGE_KEYS[mode] || STORAGE_KEYS.classic;
     localStorage.setItem(key, String(value));
+  }
+
+  function updateCoinsUI() {
+    coinsEl.textContent = String(coins);
+    updateDifficultyButtonsUI();
+  }
+
+  function updateDifficultyButtonsUI() {
+    difficultyButtons.forEach((button) => {
+      const key = button.dataset.difficulty;
+      const unlocked = Boolean(unlockedDifficulties[key]);
+      const cost = DIFFICULTY_COSTS[key] || 0;
+      const baseLabel = DIFFICULTY_LABELS[key] || key;
+      button.textContent = unlocked ? baseLabel : `${baseLabel} (${cost})`;
+      button.classList.toggle("locked", !unlocked);
+    });
   }
 
   function updateModeBestUI() {
@@ -111,33 +228,101 @@
     wrapBestEl.textContent = String(loadHighScore("wrap"));
   }
 
+  function openDevTools() {
+    if (running) return;
+    devToolsScreen.classList.remove("hidden");
+  }
+
+  function closeDevTools() {
+    devToolsScreen.classList.add("hidden");
+  }
+
+  function showMobilePopup(title, message) {
+    popupTitleEl.textContent = title;
+    popupMessageEl.textContent = message;
+    mobilePopup.classList.remove("hidden");
+  }
+
+  function hideMobilePopup() {
+    mobilePopup.classList.add("hidden");
+  }
+
   function setStartTab(tabName) {
     const playActive = tabName === "play";
+    const customizeActive = tabName === "customize";
+    const optionsActive = tabName === "options";
+
     playTabPanel.classList.toggle("hidden", !playActive);
-    customizeTabPanel.classList.toggle("hidden", playActive);
+    customizeTabPanel.classList.toggle("hidden", !customizeActive);
+    optionsTabPanel.classList.toggle("hidden", !optionsActive);
+
     tabPlayBtn.classList.toggle("active", playActive);
-    tabCustomizeBtn.classList.toggle("active", !playActive);
+    tabCustomizeBtn.classList.toggle("active", customizeActive);
+    tabOptionsBtn.classList.toggle("active", optionsActive);
+
     tabPlayBtn.setAttribute("aria-selected", playActive ? "true" : "false");
-    tabCustomizeBtn.setAttribute("aria-selected", !playActive ? "true" : "false");
-    if (!playActive) {
+    tabCustomizeBtn.setAttribute("aria-selected", customizeActive ? "true" : "false");
+    tabOptionsBtn.setAttribute("aria-selected", optionsActive ? "true" : "false");
+
+    if (customizeActive) {
       setCustomizeMenu("categories");
     }
   }
 
   function setCustomizeMenu(menuName) {
     const showingBackground = menuName === "background";
-    customizeCategoriesPanel.classList.toggle("hidden", showingBackground);
+    const showingSnake = menuName === "snake";
+    const showingDots = menuName === "dots";
+    customizeCategoriesPanel.classList.toggle("hidden", showingBackground || showingSnake || showingDots);
     customizeBackgroundPanel.classList.toggle("hidden", !showingBackground);
+    customizeSnakePanel.classList.toggle("hidden", !showingSnake);
+    customizeDotsPanel.classList.toggle("hidden", !showingDots);
   }
 
   function setBoardBackground(nextBackground) {
     if (!BACKGROUND_COLORS[nextBackground]) return;
     boardBackground = nextBackground;
+    document.documentElement.style.setProperty("--dynamic-bg", BACKGROUND_COLORS[boardBackground]);
     bgOptionButtons.forEach((button) => {
       const isActive = button.dataset.bg === boardBackground;
       button.classList.toggle("active", isActive);
     });
     render();
+  }
+
+  function setSnakeSkin(nextSkin) {
+    if (!SNAKE_COLORS[nextSkin]) return;
+    snakeSkin = nextSkin;
+    snakeOptionButtons.forEach((button) => {
+      button.classList.toggle("active", button.dataset.snake === snakeSkin);
+    });
+    render();
+  }
+
+  function setDotSkin(nextSkin) {
+    if (!DOT_COLORS[nextSkin]) return;
+    dotSkin = nextSkin;
+    dotOptionButtons.forEach((button) => {
+      button.classList.toggle("active", button.dataset.dot === dotSkin);
+    });
+    render();
+  }
+
+  function setDotShape(nextShape) {
+    if (!["circle", "square", "triangle", "hexagon"].includes(nextShape)) return;
+    dotShape = nextShape;
+    dotShapeButtons.forEach((button) => {
+      button.classList.toggle("active", button.dataset.dotShape === dotShape);
+    });
+    render();
+  }
+
+  function setDotsSubmenu(menuName) {
+    const showingColor = menuName === "color";
+    dotsColorPanel.classList.toggle("hidden", !showingColor);
+    dotsShapePanel.classList.toggle("hidden", showingColor);
+    openDotsColorMenuBtn.classList.toggle("active", showingColor);
+    openDotsShapeMenuBtn.classList.toggle("active", !showingColor);
   }
 
   // ===== Setup / Reset =====
@@ -169,11 +354,57 @@
 
   function setDifficulty(nextDifficulty) {
     if (!DIFFICULTY_SETTINGS[nextDifficulty]) return;
+    if (!unlockedDifficulties[nextDifficulty]) return;
     difficulty = nextDifficulty;
     difficultyButtons.forEach((button) => {
       const isActive = button.dataset.difficulty === difficulty;
       button.classList.toggle("active", isActive);
     });
+  }
+
+  function tryUnlockDifficulty(nextDifficulty) {
+    if (unlockedDifficulties[nextDifficulty]) {
+      setDifficulty(nextDifficulty);
+      return;
+    }
+
+    const cost = DIFFICULTY_COSTS[nextDifficulty] || 0;
+    if (coins < cost) {
+      showMobilePopup("Moedas insuficientes", `Voce precisa de ${cost} moedas para desbloquear ${DIFFICULTY_LABELS[nextDifficulty]}.`);
+      return;
+    }
+
+    coins -= cost;
+    unlockedDifficulties[nextDifficulty] = true;
+    saveCoins(coins);
+    saveUnlockedDifficulties();
+    updateCoinsUI();
+    setDifficulty(nextDifficulty);
+  }
+
+  function setAllDifficultiesLocked(locked) {
+    unlockedDifficulties.easy = true;
+    unlockedDifficulties.medium = !locked;
+    unlockedDifficulties.hard = !locked;
+    unlockedDifficulties.hardcore = !locked;
+    if (!unlockedDifficulties[difficulty]) {
+      difficulty = "easy";
+    }
+    saveUnlockedDifficulties();
+    setDifficulty(difficulty);
+    updateDifficultyButtonsUI();
+  }
+
+  function resetAllProgress() {
+    coins = 0;
+    saveCoins(coins);
+    saveHighScore("classic", 0);
+    saveHighScore("wrap", 0);
+    setAllDifficultiesLocked(true);
+    highScore = loadHighScore(gameMode);
+    updateScoreUI();
+    updateCoinsUI();
+    updateModeBestUI();
   }
 
   function setGameMode(nextMode) {
@@ -192,16 +423,33 @@
     if (navigator.vibrate) navigator.vibrate(120);
     beep(160, 0.15, "sawtooth", 0.08);
 
-    if (score > highScore) {
+    const storedHighScore = loadHighScore(gameMode);
+    if (score > storedHighScore) {
       highScore = score;
       saveHighScore(gameMode, highScore);
       updateModeBestUI();
+    } else {
+      highScore = storedHighScore;
     }
+    const multiplier = COIN_MULTIPLIERS[difficulty] || 1;
+    const gained = score * multiplier;
+    coins += gained;
+    saveCoins(coins);
     updateScoreUI();
+    updateCoinsUI();
 
     finalScoreEl.textContent = String(score);
+    coinsGainedEl.textContent = String(gained);
+    totalCoinsEl.textContent = String(coins);
     finalHighScoreEl.textContent = String(highScore);
     gameOverScreen.classList.remove("hidden");
+  }
+
+  function backToMenu() {
+    running = false;
+    gameOverScreen.classList.add("hidden");
+    startScreen.classList.remove("hidden");
+    setStartTab("play");
   }
 
   // ===== Input (Swipe) =====
@@ -362,15 +610,13 @@
     const pulse = 1 + eatFx * 0.16;
     const radius = Math.min(cellW, cellH) * 0.28 * pulse;
 
-    ctx.beginPath();
-    ctx.fillStyle = "#ff4d5a";
-    ctx.arc(foodX, foodY, radius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillStyle = DOT_COLORS[dotSkin];
+    drawFoodShape(foodX, foodY, radius);
 
     // Snake with glow.
     ctx.shadowBlur = 11;
-    ctx.shadowColor = "rgba(65,255,107,0.45)";
-    ctx.fillStyle = "#41ff6b";
+    ctx.shadowColor = SNAKE_COLORS[snakeSkin].glow;
+    ctx.fillStyle = SNAKE_COLORS[snakeSkin].fill;
 
     snake.forEach((part, index) => {
       const x = part.x * cellW;
@@ -398,6 +644,31 @@
     context.closePath();
   }
 
+  function drawFoodShape(cx, cy, radius) {
+    ctx.beginPath();
+    if (dotShape === "circle") {
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    } else if (dotShape === "square") {
+      const side = radius * 2;
+      ctx.rect(cx - radius, cy - radius, side, side);
+    } else if (dotShape === "triangle") {
+      ctx.moveTo(cx, cy - radius);
+      ctx.lineTo(cx + radius, cy + radius);
+      ctx.lineTo(cx - radius, cy + radius);
+      ctx.closePath();
+    } else if (dotShape === "hexagon") {
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i - Math.PI / 2;
+        const x = cx + radius * Math.cos(angle);
+        const y = cy + radius * Math.sin(angle);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    }
+    ctx.fill();
+  }
+
   // ===== Loop =====
   function loop(now) {
     if (!running) {
@@ -422,7 +693,7 @@
   difficultyButtons.forEach((button) => {
     button.addEventListener("click", () => {
       if (running) return;
-      setDifficulty(button.dataset.difficulty);
+      tryUnlockDifficulty(button.dataset.difficulty);
     });
   });
   modeButtons.forEach((button) => {
@@ -436,13 +707,53 @@
       setBoardBackground(button.dataset.bg);
     });
   });
+  snakeOptionButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      setSnakeSkin(button.dataset.snake);
+    });
+  });
+  dotOptionButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      setDotSkin(button.dataset.dot);
+    });
+  });
+  dotShapeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      setDotShape(button.dataset.dotShape);
+    });
+  });
 
   playBtn.addEventListener("click", startGame);
   restartBtn.addEventListener("click", startGame);
+  backToMenuBtn.addEventListener("click", backToMenu);
   tabPlayBtn.addEventListener("click", () => setStartTab("play"));
   tabCustomizeBtn.addEventListener("click", () => setStartTab("customize"));
+  tabOptionsBtn.addEventListener("click", () => setStartTab("options"));
   openBackgroundMenuBtn.addEventListener("click", () => setCustomizeMenu("background"));
+  openSnakeMenuBtn.addEventListener("click", () => setCustomizeMenu("snake"));
+  openDotsMenuBtn.addEventListener("click", () => setCustomizeMenu("dots"));
+  openDotsColorMenuBtn.addEventListener("click", () => setDotsSubmenu("color"));
+  openDotsShapeMenuBtn.addEventListener("click", () => setDotsSubmenu("shape"));
   backFromBackgroundBtn.addEventListener("click", () => setCustomizeMenu("categories"));
+  backFromSnakeBtn.addEventListener("click", () => setCustomizeMenu("categories"));
+  backFromDotsBtn.addEventListener("click", () => setCustomizeMenu("categories"));
+  popupOkBtn.addEventListener("click", hideMobilePopup);
+  devToolsBtn.addEventListener("click", openDevTools);
+  closeDevToolsBtn.addEventListener("click", closeDevTools);
+  devAddCoinsBtn.addEventListener("click", () => {
+    coins += 100000;
+    saveCoins(coins);
+    updateCoinsUI();
+  });
+  devUnlockAllBtn.addEventListener("click", () => {
+    setAllDifficultiesLocked(false);
+  });
+  devLockAllBtn.addEventListener("click", () => {
+    setAllDifficultiesLocked(true);
+  });
+  devResetAllBtn.addEventListener("click", () => {
+    resetAllProgress();
+  });
   window.addEventListener("keydown", onKeyDown);
 
   canvas.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -461,10 +772,21 @@
 
   // Initial UI
   highScore = loadHighScore(gameMode);
+  coins = loadCoins();
+  unlockedDifficulties = loadUnlockedDifficulties();
   highScoreEl.textContent = String(highScore);
+  updateCoinsUI();
   updateModeBestUI();
+  if (!unlockedDifficulties[difficulty]) {
+    difficulty = "easy";
+  }
+  setDifficulty(difficulty);
   setStartTab("play");
   setCustomizeMenu("categories");
   setBoardBackground("base");
+  setSnakeSkin("base");
+  setDotSkin("base");
+  setDotShape("circle");
+  setDotsSubmenu("color");
   render();
 })();

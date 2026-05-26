@@ -1,4 +1,5 @@
 :root {
+  --dynamic-bg: #0b1118;
   --bg: #0b0f14;
   --panel: #121922;
   --text: #e8f0ff;
@@ -21,7 +22,12 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at top, #141c28 0%, var(--bg) 55%);
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at top, #141c28 0%, var(--dynamic-bg) 55%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
   color: var(--text);
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   touch-action: none;
@@ -67,11 +73,14 @@ body {
   flex: 1;
   border-radius: 16px;
   overflow: hidden;
-  background: #0a0f15;
+  background: var(--dynamic-bg);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  min-height: 0;
 }
 
 canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -89,6 +98,20 @@ canvas {
   padding: 24px;
 }
 
+.dev-tools-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #172231;
+  color: #d9e6fa;
+  font-size: 18px;
+  line-height: 1;
+}
+
 .overlay h1,
 .overlay h2 {
   margin: 0 0 10px;
@@ -97,6 +120,31 @@ canvas {
 .overlay p {
   margin: 6px 0;
   color: #b3c3dd;
+}
+
+#mobilePopup {
+  z-index: 40;
+}
+
+.popup-card {
+  width: 100%;
+  max-width: 320px;
+  background: #121a25;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 18px 16px;
+}
+
+.popup-card h3 {
+  margin: 0 0 8px;
+}
+
+.popup-card p {
+  margin: 0;
+}
+
+.popup-card .btn {
+  margin-top: 14px;
 }
 
 .start-tabs {
@@ -142,10 +190,14 @@ canvas {
   font-weight: 700;
   padding: 20px 10px;
   min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .custom-title {
-  margin: 0 0 10px;
+  margin: 0 0 16px;
   color: #d9e6fa;
   font-weight: 700;
 }
@@ -158,7 +210,39 @@ canvas {
   max-width: 320px;
 }
 
-.bg-option-btn {
+#customizeDotsPanel:not(.hidden) {
+  width: 100%;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#customizeDotsPanel .custom-title {
+  margin-bottom: 10px;
+}
+
+#customizeDotsPanel .difficulty-wrap {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+#dotsColorPanel:not(.hidden),
+#dotsShapePanel:not(.hidden) {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+#customizeDotsPanel .btn {
+  margin-top: 12px;
+}
+
+.bg-option-btn,
+.snake-option-btn,
+.dot-option-btn,
+.dot-shape-btn {
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: #172231;
   color: #d9e6fa;
@@ -168,7 +252,10 @@ canvas {
   padding: 10px 12px;
 }
 
-.bg-option-btn.active {
+.bg-option-btn.active,
+.snake-option-btn.active,
+.dot-option-btn.active,
+.dot-shape-btn.active {
   background: #1fdd58;
   border-color: #1fdd58;
   color: #041108;
@@ -209,6 +296,10 @@ canvas {
   background: #1fdd58;
   border-color: #1fdd58;
   color: #041108;
+}
+
+.diff-btn.locked {
+  opacity: 0.72;
 }
 
 .btn {
