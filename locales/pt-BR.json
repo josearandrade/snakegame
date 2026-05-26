@@ -60,7 +60,7 @@
   "need_coins_unlock": "Voce precisa de {cost} moedas para desbloquear {item}.",
   "insufficient_coins": "Moedas insuficientes",
   "upgrade_plus_points": "+1 ponto",
-  "upgrade_multiplier": "Multiplicador",
+  "upgrade_multiplier": "Multiplicador",`n  "upgrade_speed": "Velocidade",
   "buy_next_level": "Comprar proximo nivel",
   "max_level_reached": "Nivel maximo atingido"
 }

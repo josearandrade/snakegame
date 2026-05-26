@@ -87,6 +87,8 @@
   const plusPointLevelEl = document.getElementById("plusPointLevel");
   const buyMultiplierBtn = document.getElementById("buyMultiplierBtn");
   const multiplierLevelEl = document.getElementById("multiplierLevel");
+  const buySpeedBtn = document.getElementById("buySpeedBtn");
+  const speedLevelEl = document.getElementById("speedLevel");
   const playBtn = document.getElementById("playBtn");
   const restartBtn = document.getElementById("restartBtn");
   const backToMenuBtn = document.getElementById("backToMenuBtn");
@@ -128,7 +130,7 @@
   let dotSkin = "base";
   let dotShape = "circle";
   let language = "pt-BR";
-  let upgrades = { plusPointLevel: 0, multiplierLevel: 0 };
+  let upgrades = { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0 };
 
   const BACKGROUND_COLORS = {
     base: "#0b1118",
@@ -156,6 +158,7 @@
   const DOT_SHAPE_COSTS = { circle: 0, square: 70, triangle: 140, hexagon: 210 };
   const PLUS_POINT_UPGRADE_COSTS = [120, 240, 420, 700];
   const MULTIPLIER_UPGRADE_COSTS = [200, 320, 460, 620, 800, 1000, 1220, 1460, 1720];
+  const SPEED_UPGRADE_COSTS = [260, 380, 520, 700, 920, 1180, 1480, 1820, 2200];
   const DIFFICULTY_NAME_KEYS = {
     easy: "difficulty_easy",
     medium: "difficulty_medium",
@@ -287,16 +290,18 @@
   function loadUpgrades() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.upgrades);
-      if (!raw) return { plusPointLevel: 0, multiplierLevel: 0 };
+      if (!raw) return { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0 };
       const parsed = JSON.parse(raw);
       const plusLvl = Number(parsed?.plusPointLevel || 0);
       const multLvl = Number(parsed?.multiplierLevel || 0);
+      const speedLvl = Number(parsed?.speedLevel || 0);
       return {
         plusPointLevel: Math.min(4, Math.max(0, plusLvl)),
         multiplierLevel: Math.min(9, Math.max(0, multLvl)),
+        speedLevel: Math.min(9, Math.max(0, speedLvl)),
       };
     } catch {
-      return { plusPointLevel: 0, multiplierLevel: 0 };
+      return { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0 };
     }
   }
 
@@ -400,6 +405,25 @@
         cost: nextMultiplierCost,
       });
     }
+
+    speedLevelEl.textContent = `+${upgrades.speedLevel}x`;
+    if (upgrades.speedLevel >= 9) {
+      buySpeedBtn.textContent = tx("max_level_reached");
+      buySpeedBtn.disabled = true;
+    } else {
+      const nextSpeedCost = SPEED_UPGRADE_COSTS[upgrades.speedLevel];
+      buySpeedBtn.disabled = false;
+      buySpeedBtn.textContent = tx("locked_with_cost", {
+        label: tx("buy_next_level"),
+        cost: nextSpeedCost,
+      });
+    }
+  }
+
+  function getSpeedMultiplier() {
+    // Each speed level adds +1x:
+    // level 0 => 1x, level 1 => 2x ... level 9 => 10x.
+    return 1 + upgrades.speedLevel;
   }
 
   function setLanguage(nextLanguage) {
@@ -522,7 +546,7 @@
     direction = { x: 1, y: 0 };
     nextDirection = { x: 1, y: 0 };
     score = 0;
-    stepMs = DIFFICULTY_SETTINGS[difficulty].baseStepMs;
+    stepMs = DIFFICULTY_SETTINGS[difficulty].baseStepMs / getSpeedMultiplier();
     accumulator = 0;
     eatFx = 0;
     resetFoods();
@@ -619,6 +643,7 @@
     saveHighScore("wrap", 0);
     upgrades.plusPointLevel = 0;
     upgrades.multiplierLevel = 0;
+    upgrades.speedLevel = 0;
     saveUpgrades();
     setAllStoreLocked(true);
     highScore = loadHighScore(gameMode);
@@ -1013,6 +1038,23 @@
     updateCoinsUI();
     updateUpgradesUI();
   });
+  buySpeedBtn.addEventListener("click", () => {
+    if (upgrades.speedLevel >= 9) return;
+    const cost = SPEED_UPGRADE_COSTS[upgrades.speedLevel];
+    if (coins < cost) {
+      showMobilePopup(
+        tx("insufficient_coins"),
+        tx("need_coins_unlock", { cost, item: tx("upgrade_speed") })
+      );
+      return;
+    }
+    coins -= cost;
+    upgrades.speedLevel += 1;
+    saveCoins(coins);
+    saveUpgrades();
+    updateCoinsUI();
+    updateUpgradesUI();
+  });
 
   playBtn.addEventListener("click", startGame);
   restartBtn.addEventListener("click", startGame);
@@ -1076,7 +1118,7 @@
     highScore = loadHighScore(gameMode);
     coins = loadCoins();
   unlockedStore = loadUnlockedStore();
-  upgrades = loadUpgrades();
+    upgrades = loadUpgrades();
     language = window.i18n?.getLanguage?.() || loadLanguage();
     highScoreEl.textContent = String(highScore);
     updateCoinsUI();
@@ -1094,10 +1136,10 @@
     setBoardBackground("base");
     setSnakeSkin("base");
     setDotSkin("base");
-  setDotShape("circle");
-  setDotsSubmenu("color");
-  updateUpgradesUI();
-  setLanguage(language);
-  render();
+    setDotShape("circle");
+    setDotsSubmenu("color");
+    updateUpgradesUI();
+    setLanguage(language);
+    render();
   });
 })();
