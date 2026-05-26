@@ -458,9 +458,9 @@
   }
 
   function getSpeedMultiplier() {
-    // Each speed level adds +1x:
-    // level 0 => 1x, level 1 => 2x ... level 30 => 31x.
-    return 1 + upgrades.speedLevel;
+    // Each speed level now adds +0.2x (80% less than before).
+    // level 0 => 1.0x, level 1 => 1.2x ... level 30 => 7.0x.
+    return 1 + upgrades.speedLevel * 0.2;
   }
 
   function getSpeedUpgradeCost(level) {
