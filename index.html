@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f14" />
+  <title>Cobrinha Neon</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app" id="app">
+    <header class="topbar">
+      <div class="score-box">
+        <span class="label">Score</span>
+        <strong id="score">0</strong>
+      </div>
+      <div class="score-box">
+        <span class="label">High</span>
+        <strong id="highScore">0</strong>
+      </div>
+    </header>
+
+    <section class="game-wrap">
+      <canvas id="gameCanvas" width="360" height="600" aria-label="Jogo da cobrinha"></canvas>
+
+      <div class="overlay" id="startScreen">
+        <h1>Cobrinha Neon</h1>
+        <div class="start-tabs" role="tablist" aria-label="Abas iniciais">
+          <button id="tabPlayBtn" class="tab-btn active" role="tab" aria-selected="true">Jogar</button>
+          <button id="tabCustomizeBtn" class="tab-btn" role="tab" aria-selected="false">Customizar</button>
+        </div>
+
+        <div id="playTabPanel">
+          <p>Deslize para mover</p>
+          <p>Modo</p>
+          <div class="difficulty-wrap" role="group" aria-label="Modo de jogo">
+            <button class="mode-btn active" data-mode="classic">Classico</button>
+            <button class="mode-btn" data-mode="wrap">Sem Paredes</button>
+          </div>
+          <p>Nivel</p>
+          <div class="difficulty-wrap" role="group" aria-label="Nivel de dificuldade">
+            <button class="diff-btn active" data-difficulty="easy">Facil</button>
+            <button class="diff-btn" data-difficulty="medium">Medio</button>
+            <button class="diff-btn" data-difficulty="hard">Dificil</button>
+            <button class="diff-btn" data-difficulty="hardcore">Hardcore</button>
+          </div>
+          <div class="mode-scores">
+            <p>Recorde Classico: <strong id="classicBest">0</strong></p>
+            <p>Recorde Sem Paredes: <strong id="wrapBest">0</strong></p>
+          </div>
+          <button id="playBtn" class="btn">Jogar</button>
+        </div>
+
+        <div id="customizeTabPanel" class="hidden">
+          <div id="customizeCategoriesPanel">
+            <p>Categorias</p>
+            <div class="custom-grid">
+              <button id="openBackgroundMenuBtn" class="custom-card">Background</button>
+              <div class="custom-card">Cobra</div>
+              <div class="custom-card">Melhorias</div>
+              <div class="custom-card">Pontinhos</div>
+            </div>
+          </div>
+
+          <div id="customizeBackgroundPanel" class="hidden">
+            <p class="custom-title">Background</p>
+            <div class="bg-options" role="group" aria-label="Opcoes de background">
+              <button class="bg-option-btn active" data-bg="base">Base</button>
+              <button class="bg-option-btn" data-bg="green">Verde</button>
+              <button class="bg-option-btn" data-bg="yellow">Amarela</button>
+              <button class="bg-option-btn" data-bg="red">Vermelha</button>
+            </div>
+            <button id="backFromBackgroundBtn" class="btn btn-secondary">Voltar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="gameOverScreen">
+        <h2>Game Over</h2>
+        <p>Score: <strong id="finalScore">0</strong></p>
+        <p>High Score: <strong id="finalHighScore">0</strong></p>
+        <p>Modo</p>
+        <div class="difficulty-wrap" role="group" aria-label="Modo de jogo no game over">
+          <button class="mode-btn active" data-mode="classic">Classico</button>
+          <button class="mode-btn" data-mode="wrap">Sem Paredes</button>
+        </div>
+        <p>Dificuldade</p>
+        <div class="difficulty-wrap" role="group" aria-label="Nivel de dificuldade no game over">
+          <button class="diff-btn active" data-difficulty="easy">Facil</button>
+          <button class="diff-btn" data-difficulty="medium">Medio</button>
+          <button class="diff-btn" data-difficulty="hard">Dificil</button>
+          <button class="diff-btn" data-difficulty="hardcore">Hardcore</button>
+        </div>
+        <button id="restartBtn" class="btn">Reiniciar</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
