@@ -343,6 +343,19 @@ canvas {
   max-width: 320px;
 }
 
+.speed-select {
+  width: 100%;
+  max-width: 320px;
+  margin-top: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #172231;
+  color: #d9e6fa;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 12px 10px;
+}
+
 .diff-btn,
 .mode-btn,
 .lang-btn {

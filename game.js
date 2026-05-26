@@ -72,6 +72,7 @@
   const openPlayMenuBtn = document.getElementById("openPlayMenuBtn");
   const openCustomizeBtn = document.getElementById("openCustomizeBtn");
   const openOptionsBtn = document.getElementById("openOptionsBtn");
+  const speedSelect = document.getElementById("speedSelect");
   const backFromPlayBtn = document.getElementById("backFromPlayBtn");
   const customizeTabPanel = document.getElementById("customizeTabPanel");
   const optionsTabPanel = document.getElementById("optionsTabPanel");
@@ -147,6 +148,7 @@
   let dotShape = "circle";
   let language = "pt-BR";
   let upgrades = { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0, livesLevel: 0 };
+  let selectedSpeedLevel = 0;
 
   const BACKGROUND_COLORS = {
     base: "#0b1118",
@@ -468,7 +470,31 @@
   function getSpeedMultiplier() {
     // Each speed level now adds +0.2x (80% less than before).
     // level 0 => 1.0x, level 1 => 1.2x ... level 30 => 7.0x.
-    return 1 + upgrades.speedLevel * 0.2;
+    return getSpeedMultiplierFromLevel(selectedSpeedLevel);
+  }
+
+  function getSpeedMultiplierFromLevel(level) {
+    return 1 + level * 0.2;
+  }
+
+  function formatSpeedLabel(level) {
+    const value = getSpeedMultiplierFromLevel(level);
+    return `${Number(value.toFixed(1))}x`;
+  }
+
+  function updateSpeedSelectionUI() {
+    const maxUnlockedLevel = upgrades.speedLevel;
+    if (selectedSpeedLevel > maxUnlockedLevel) {
+      selectedSpeedLevel = maxUnlockedLevel;
+    }
+    speedSelect.innerHTML = "";
+    for (let level = 0; level <= maxUnlockedLevel; level++) {
+      const option = document.createElement("option");
+      option.value = String(level);
+      option.textContent = formatSpeedLabel(level);
+      if (level === selectedSpeedLevel) option.selected = true;
+      speedSelect.appendChild(option);
+    }
   }
 
   function getSpeedUpgradeCost(level) {
@@ -529,6 +555,9 @@
 
     if (customizeActive) {
       setCustomizeMenu("categories");
+    }
+    if (playActive) {
+      updateSpeedSelectionUI();
     }
   }
 
@@ -1225,6 +1254,10 @@
     upgrades.speedLevel += 1;
     saveCoins(coins);
     saveUpgrades();
+    if (selectedSpeedLevel === upgrades.speedLevel - 1) {
+      selectedSpeedLevel = upgrades.speedLevel;
+    }
+    updateSpeedSelectionUI();
     updateCoinsUI();
     updateUpgradesUI();
   });
@@ -1263,6 +1296,12 @@
     button.addEventListener("click", () => {
       setLanguage(button.dataset.lang);
     });
+  });
+  speedSelect.addEventListener("change", () => {
+    const nextLevel = Number(speedSelect.value);
+    if (!Number.isFinite(nextLevel)) return;
+    selectedSpeedLevel = Math.min(upgrades.speedLevel, Math.max(0, Math.floor(nextLevel)));
+    updateSpeedSelectionUI();
   });
   openBackgroundMenuBtn.addEventListener("click", () => setCustomizeMenu("background"));
   openSnakeMenuBtn.addEventListener("click", () => setCustomizeMenu("snake"));
@@ -1333,6 +1372,8 @@
     setDotShape("circle");
     setDotsSubmenu("color");
     updateUpgradesUI();
+    selectedSpeedLevel = upgrades.speedLevel;
+    updateSpeedSelectionUI();
     lives = 1 + upgrades.livesLevel;
     updateLivesUI();
     setLanguage(language);
