@@ -101,7 +101,7 @@
   const classicBestEl = document.getElementById("classicBest");
   const wrapBestEl = document.getElementById("wrapBest");
   const difficultyButtons = Array.from(document.querySelectorAll(".diff-btn"));
-  const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
+  const modeButtons = Array.from(document.querySelectorAll(".mode-btn[data-mode]"));
   const bgOptionButtons = Array.from(document.querySelectorAll(".bg-option-btn"));
   const snakeOptionButtons = Array.from(document.querySelectorAll(".snake-option-btn"));
   const dotOptionButtons = Array.from(document.querySelectorAll(".dot-option-btn"));

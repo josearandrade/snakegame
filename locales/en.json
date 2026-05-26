@@ -60,7 +60,8 @@
   "need_coins_unlock": "You need {cost} coins to unlock {item}.",
   "insufficient_coins": "Not enough coins",
   "upgrade_plus_points": "+1 point",
-  "upgrade_multiplier": "Multiplier",`n  "upgrade_speed": "Speed",
+  "upgrade_multiplier": "Multiplier",
+  "upgrade_speed": "Speed",
   "buy_next_level": "Buy next level",
   "max_level_reached": "Max level reached"
 }
