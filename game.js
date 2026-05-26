@@ -971,13 +971,22 @@
       endGame();
       return false;
     }
+    // Keep current progress on revive.
+    // Score (fruits already eaten) and current speed are preserved.
+    const currentScore = score;
+    const currentStepMs = stepMs;
     const lostLifeIndex = lives;
     lives -= 1;
     updateLivesUI(lostLifeIndex);
+
+    // Reset only the snake body to initial length.
     snake = getSafeRespawnSnake();
     direction = { x: 1, y: 0 };
     nextDirection = { x: 1, y: 0 };
     accumulator = 0;
+    score = currentScore;
+    stepMs = currentStepMs;
+    updateScoreUI();
     beep(260, 0.08, "square", 0.05);
     if (navigator.vibrate) navigator.vibrate(60);
     return false;
