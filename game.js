@@ -6,9 +6,15 @@
   const GRID_ROWS = 30;
   const DIFFICULTY_SETTINGS = {
     easy: { baseStepMs: 200 },
-    medium: { baseStepMs: 170 },
-    hard: { baseStepMs: 135 },
-    hardcore: { baseStepMs: 67.5 },
+    medium: { baseStepMs: 200 },
+    hard: { baseStepMs: 200 },
+    hardcore: { baseStepMs: 200 },
+  };
+  const DIFFICULTY_OBSTACLES = {
+    easy: 0,
+    medium: 10,
+    hard: 20,
+    hardcore: 32,
   };
   const DIFFICULTY_COSTS = {
     easy: 0,
@@ -107,6 +113,7 @@
   let direction = { x: 1, y: 0 };
   let nextDirection = { x: 1, y: 0 };
   let foods = [];
+  let obstacles = [];
   let score = 0;
   let highScore = 0;
   let coins = 0;
@@ -549,6 +556,7 @@
     stepMs = DIFFICULTY_SETTINGS[difficulty].baseStepMs / getSpeedMultiplier();
     accumulator = 0;
     eatFx = 0;
+    resetObstacles();
     resetFoods();
     updateScoreUI();
   }
@@ -760,9 +768,28 @@
       };
       const blockedBySnake = snake.some((part) => part.x === candidate.x && part.y === candidate.y);
       const blockedByFood = foods.some((point) => point.x === candidate.x && point.y === candidate.y);
-      if (!blockedBySnake && !blockedByFood) {
+      const blockedByObstacle = obstacles.some((obstacle) => obstacle.x === candidate.x && obstacle.y === candidate.y);
+      if (!blockedBySnake && !blockedByFood && !blockedByObstacle) {
         foods.push(candidate);
         return;
+      }
+    }
+  }
+
+  function resetObstacles() {
+    obstacles = [];
+    const target = DIFFICULTY_OBSTACLES[difficulty] || 0;
+    let attempts = 0;
+    while (obstacles.length < target && attempts < 2000) {
+      attempts += 1;
+      const candidate = {
+        x: Math.floor(Math.random() * GRID_COLS),
+        y: Math.floor(Math.random() * GRID_ROWS),
+      };
+      const blockedBySnake = snake.some((part) => part.x === candidate.x && part.y === candidate.y);
+      const blockedByObstacle = obstacles.some((obstacle) => obstacle.x === candidate.x && obstacle.y === candidate.y);
+      if (!blockedBySnake && !blockedByObstacle) {
+        obstacles.push(candidate);
       }
     }
   }
@@ -791,7 +818,7 @@
       wrapPosition(newHead);
     }
 
-    if ((gameMode === "classic" && isWallCollision(newHead)) || isSelfCollision(newHead)) {
+    if ((gameMode === "classic" && isWallCollision(newHead)) || isSelfCollision(newHead) || isObstacleCollision(newHead)) {
       endGame();
       return;
     }
@@ -819,6 +846,10 @@
 
   function isSelfCollision(pos) {
     return snake.some((part) => part.x === pos.x && part.y === pos.y);
+  }
+
+  function isObstacleCollision(pos) {
+    return obstacles.some((obstacle) => obstacle.x === pos.x && obstacle.y === pos.y);
   }
 
   function wrapPosition(pos) {
@@ -877,6 +908,16 @@
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     drawGrid(cellW, cellH);
+
+    // Obstacles
+    ctx.fillStyle = "rgba(210,225,245,0.34)";
+    obstacles.forEach((obstacle) => {
+      const x = obstacle.x * cellW;
+      const y = obstacle.y * cellH;
+      const pad = 2.8;
+      roundRect(ctx, x + pad, y + pad, cellW - pad * 2, cellH - pad * 2, 4);
+      ctx.fill();
+    });
 
     // Foods
     const pulse = 1 + eatFx * 0.16;
