@@ -45,6 +45,7 @@
   const scoreEl = document.getElementById("score");
   const highScoreEl = document.getElementById("highScore");
   const coinsEl = document.getElementById("coins");
+  const livesEl = document.getElementById("lives");
   const finalScoreEl = document.getElementById("finalScore");
   const coinsGainedEl = document.getElementById("coinsGained");
   const totalCoinsEl = document.getElementById("totalCoins");
@@ -95,6 +96,8 @@
   const multiplierLevelEl = document.getElementById("multiplierLevel");
   const buySpeedBtn = document.getElementById("buySpeedBtn");
   const speedLevelEl = document.getElementById("speedLevel");
+  const buyLivesBtn = document.getElementById("buyLivesBtn");
+  const livesLevelEl = document.getElementById("livesLevel");
   const playBtn = document.getElementById("playBtn");
   const restartBtn = document.getElementById("restartBtn");
   const backToMenuBtn = document.getElementById("backToMenuBtn");
@@ -132,12 +135,13 @@
   let accumulator = 0;
   let lastTime = 0;
   let eatFx = 0;
+  let lives = 1;
   let boardBackground = "base";
   let snakeSkin = "base";
   let dotSkin = "base";
   let dotShape = "circle";
   let language = "pt-BR";
-  let upgrades = { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0 };
+  let upgrades = { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0, livesLevel: 0 };
 
   const BACKGROUND_COLORS = {
     base: "#0b1118",
@@ -165,7 +169,7 @@
   const DOT_SHAPE_COSTS = { circle: 0, square: 70, triangle: 140, hexagon: 210 };
   const PLUS_POINT_UPGRADE_COSTS = [120, 240, 420, 700];
   const MULTIPLIER_UPGRADE_COSTS = [200, 320, 460, 620, 800, 1000, 1220, 1460, 1720];
-  const SPEED_UPGRADE_COSTS = [260, 380, 520, 700, 920, 1180, 1480, 1820, 2200];
+  const LIVES_UPGRADE_COSTS = [900, 1800];
   const DIFFICULTY_NAME_KEYS = {
     easy: "difficulty_easy",
     medium: "difficulty_medium",
@@ -297,18 +301,20 @@
   function loadUpgrades() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.upgrades);
-      if (!raw) return { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0 };
+      if (!raw) return { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0, livesLevel: 0 };
       const parsed = JSON.parse(raw);
       const plusLvl = Number(parsed?.plusPointLevel || 0);
       const multLvl = Number(parsed?.multiplierLevel || 0);
       const speedLvl = Number(parsed?.speedLevel || 0);
+      const livesLvl = Number(parsed?.livesLevel || 0);
       return {
         plusPointLevel: Math.min(4, Math.max(0, plusLvl)),
         multiplierLevel: Math.min(9, Math.max(0, multLvl)),
-        speedLevel: Math.min(9, Math.max(0, speedLvl)),
+        speedLevel: Math.min(30, Math.max(0, speedLvl)),
+        livesLevel: Math.min(2, Math.max(0, livesLvl)),
       };
     } catch {
-      return { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0 };
+      return { plusPointLevel: 0, multiplierLevel: 0, speedLevel: 0, livesLevel: 0 };
     }
   }
 
@@ -328,6 +334,10 @@
   function updateCoinsUI() {
     coinsEl.textContent = String(coins);
     updateDifficultyButtonsUI();
+  }
+
+  function updateLivesUI() {
+    livesEl.textContent = String(lives);
   }
 
   function updateDifficultyButtonsUI() {
@@ -414,23 +424,40 @@
     }
 
     speedLevelEl.textContent = `+${upgrades.speedLevel}x`;
-    if (upgrades.speedLevel >= 9) {
+    if (upgrades.speedLevel >= 30) {
       buySpeedBtn.textContent = tx("max_level_reached");
       buySpeedBtn.disabled = true;
     } else {
-      const nextSpeedCost = SPEED_UPGRADE_COSTS[upgrades.speedLevel];
+      const nextSpeedCost = getSpeedUpgradeCost(upgrades.speedLevel);
       buySpeedBtn.disabled = false;
       buySpeedBtn.textContent = tx("locked_with_cost", {
         label: tx("buy_next_level"),
         cost: nextSpeedCost,
       });
     }
+
+    livesLevelEl.textContent = `+${upgrades.livesLevel}`;
+    if (upgrades.livesLevel >= 2) {
+      buyLivesBtn.textContent = tx("max_level_reached");
+      buyLivesBtn.disabled = true;
+    } else {
+      const nextLivesCost = LIVES_UPGRADE_COSTS[upgrades.livesLevel];
+      buyLivesBtn.disabled = false;
+      buyLivesBtn.textContent = tx("locked_with_cost", {
+        label: tx("buy_next_level"),
+        cost: nextLivesCost,
+      });
+    }
   }
 
   function getSpeedMultiplier() {
     // Each speed level adds +1x:
-    // level 0 => 1x, level 1 => 2x ... level 9 => 10x.
+    // level 0 => 1x, level 1 => 2x ... level 30 => 31x.
     return 1 + upgrades.speedLevel;
+  }
+
+  function getSpeedUpgradeCost(level) {
+    return 260 + level * 120;
   }
 
   function setLanguage(nextLanguage) {
@@ -554,11 +581,13 @@
     nextDirection = { x: 1, y: 0 };
     score = 0;
     stepMs = DIFFICULTY_SETTINGS[difficulty].baseStepMs / getSpeedMultiplier();
+    lives = 1 + upgrades.livesLevel;
     accumulator = 0;
     eatFx = 0;
     resetObstacles();
     resetFoods();
     updateScoreUI();
+    updateLivesUI();
   }
 
   function startGame() {
@@ -652,6 +681,7 @@
     upgrades.plusPointLevel = 0;
     upgrades.multiplierLevel = 0;
     upgrades.speedLevel = 0;
+    upgrades.livesLevel = 0;
     saveUpgrades();
     setAllStoreLocked(true);
     highScore = loadHighScore(gameMode);
@@ -819,7 +849,7 @@
     }
 
     if ((gameMode === "classic" && isWallCollision(newHead)) || isSelfCollision(newHead) || isObstacleCollision(newHead)) {
-      endGame();
+      if (!consumeLifeOrEndGame()) return;
       return;
     }
 
@@ -863,6 +893,47 @@
     if (score > highScore) highScore = score;
     scoreEl.textContent = String(score);
     highScoreEl.textContent = String(highScore);
+  }
+
+  function getSafeRespawnSnake() {
+    const length = 3;
+    for (let y = 1; y < GRID_ROWS - 1; y++) {
+      for (let x = length; x < GRID_COLS - 1; x++) {
+        const candidate = [
+          { x, y },
+          { x: x - 1, y },
+          { x: x - 2, y },
+        ];
+        const blockedByObstacle = candidate.some((part) =>
+          obstacles.some((obstacle) => obstacle.x === part.x && obstacle.y === part.y)
+        );
+        const blockedByFood = candidate.some((part) =>
+          foods.some((point) => point.x === part.x && point.y === part.y)
+        );
+        if (!blockedByObstacle && !blockedByFood) return candidate;
+      }
+    }
+    return [
+      { x: 6, y: 15 },
+      { x: 5, y: 15 },
+      { x: 4, y: 15 },
+    ];
+  }
+
+  function consumeLifeOrEndGame() {
+    if (lives <= 1) {
+      endGame();
+      return false;
+    }
+    lives -= 1;
+    updateLivesUI();
+    snake = getSafeRespawnSnake();
+    direction = { x: 1, y: 0 };
+    nextDirection = { x: 1, y: 0 };
+    accumulator = 0;
+    beep(260, 0.08, "square", 0.05);
+    if (navigator.vibrate) navigator.vibrate(60);
+    return false;
   }
 
   // ===== Render =====
@@ -1080,8 +1151,8 @@
     updateUpgradesUI();
   });
   buySpeedBtn.addEventListener("click", () => {
-    if (upgrades.speedLevel >= 9) return;
-    const cost = SPEED_UPGRADE_COSTS[upgrades.speedLevel];
+    if (upgrades.speedLevel >= 30) return;
+    const cost = getSpeedUpgradeCost(upgrades.speedLevel);
     if (coins < cost) {
       showMobilePopup(
         tx("insufficient_coins"),
@@ -1095,6 +1166,24 @@
     saveUpgrades();
     updateCoinsUI();
     updateUpgradesUI();
+  });
+  buyLivesBtn.addEventListener("click", () => {
+    if (upgrades.livesLevel >= 2) return;
+    const cost = LIVES_UPGRADE_COSTS[upgrades.livesLevel];
+    if (coins < cost) {
+      showMobilePopup(
+        tx("insufficient_coins"),
+        tx("need_coins_unlock", { cost, item: tx("upgrade_lives") })
+      );
+      return;
+    }
+    coins -= cost;
+    upgrades.livesLevel += 1;
+    saveCoins(coins);
+    saveUpgrades();
+    updateCoinsUI();
+    updateUpgradesUI();
+    updateLivesUI();
   });
 
   playBtn.addEventListener("click", startGame);
@@ -1180,6 +1269,8 @@
     setDotShape("circle");
     setDotsSubmenu("color");
     updateUpgradesUI();
+    lives = 1 + upgrades.livesLevel;
+    updateLivesUI();
     setLanguage(language);
     render();
   });

@@ -12,6 +12,7 @@
   "language": "Language",
   "game_title": "Snake Neon",
   "coins": "Coins",
+  "lives": "Lives",
   "mode": "Mode",
   "difficulty": "Difficulty",
   "mode_classic": "Classic",
@@ -62,6 +63,7 @@
   "upgrade_plus_points": "+1 point",
   "upgrade_multiplier": "Multiplier",
   "upgrade_speed": "Speed",
+  "upgrade_lives": "Lives",
   "buy_next_level": "Buy next level",
   "max_level_reached": "Max level reached"
 }

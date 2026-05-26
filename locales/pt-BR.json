@@ -12,6 +12,7 @@
   "language": "Idioma",
   "game_title": "Cobrinha Neon",
   "coins": "Moedas",
+  "lives": "Vidas",
   "mode": "Modo",
   "difficulty": "Nivel",
   "mode_classic": "Classico",
@@ -62,6 +63,7 @@
   "upgrade_plus_points": "+1 ponto",
   "upgrade_multiplier": "Multiplicador",
   "upgrade_speed": "Velocidade",
+  "upgrade_lives": "Vidas",
   "buy_next_level": "Comprar proximo nivel",
   "max_level_reached": "Nivel maximo atingido"
 }
