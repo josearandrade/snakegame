@@ -30,6 +30,7 @@
     coins: "snake_coins_v1",
     unlockedStore: "snake_unlocked_store_v1",
     language: "snake_language_v1",
+    upgrades: "snake_upgrades_v1",
   };
 
   // ===== DOM =====
@@ -69,9 +70,11 @@
   const customizeBackgroundPanel = document.getElementById("customizeBackgroundPanel");
   const customizeSnakePanel = document.getElementById("customizeSnakePanel");
   const customizeDotsPanel = document.getElementById("customizeDotsPanel");
+  const customizeUpgradesPanel = document.getElementById("customizeUpgradesPanel");
   const openBackgroundMenuBtn = document.getElementById("openBackgroundMenuBtn");
   const openSnakeMenuBtn = document.getElementById("openSnakeMenuBtn");
   const openDotsMenuBtn = document.getElementById("openDotsMenuBtn");
+  const openUpgradesMenuBtn = document.getElementById("openUpgradesMenuBtn");
   const openDotsColorMenuBtn = document.getElementById("openDotsColorMenuBtn");
   const openDotsShapeMenuBtn = document.getElementById("openDotsShapeMenuBtn");
   const dotsColorPanel = document.getElementById("dotsColorPanel");
@@ -79,6 +82,11 @@
   const backFromBackgroundBtn = document.getElementById("backFromBackgroundBtn");
   const backFromSnakeBtn = document.getElementById("backFromSnakeBtn");
   const backFromDotsBtn = document.getElementById("backFromDotsBtn");
+  const backFromUpgradesBtn = document.getElementById("backFromUpgradesBtn");
+  const buyPlusPointBtn = document.getElementById("buyPlusPointBtn");
+  const plusPointLevelEl = document.getElementById("plusPointLevel");
+  const buyMultiplierBtn = document.getElementById("buyMultiplierBtn");
+  const multiplierLevelEl = document.getElementById("multiplierLevel");
   const playBtn = document.getElementById("playBtn");
   const restartBtn = document.getElementById("restartBtn");
   const backToMenuBtn = document.getElementById("backToMenuBtn");
@@ -120,6 +128,7 @@
   let dotSkin = "base";
   let dotShape = "circle";
   let language = "pt-BR";
+  let upgrades = { plusPointLevel: 0, multiplierLevel: 0 };
 
   const BACKGROUND_COLORS = {
     base: "#0b1118",
@@ -140,10 +149,13 @@
     red: "#ff5a5a",
   };
   const MODE_COSTS = { classic: 0, wrap: 250 };
+  // Progressive store prices by customization category.
   const BACKGROUND_COSTS = { base: 0, green: 60, yellow: 120, red: 180 };
   const SNAKE_COSTS = { base: 0, green: 80, yellow: 160, red: 240 };
   const DOT_COLOR_COSTS = { base: 0, green: 50, yellow: 100, red: 150 };
-  const DOT_SHAPE_COSTS = { circle: 0, square: 70, triangle: 140, hexagon: 280 };
+  const DOT_SHAPE_COSTS = { circle: 0, square: 70, triangle: 140, hexagon: 210 };
+  const PLUS_POINT_UPGRADE_COSTS = [120, 240, 420, 700];
+  const MULTIPLIER_UPGRADE_COSTS = [200, 320, 460, 620, 800, 1000, 1220, 1460, 1720];
   const DIFFICULTY_NAME_KEYS = {
     easy: "difficulty_easy",
     medium: "difficulty_medium",
@@ -272,6 +284,26 @@
     return "pt-BR";
   }
 
+  function loadUpgrades() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.upgrades);
+      if (!raw) return { plusPointLevel: 0, multiplierLevel: 0 };
+      const parsed = JSON.parse(raw);
+      const plusLvl = Number(parsed?.plusPointLevel || 0);
+      const multLvl = Number(parsed?.multiplierLevel || 0);
+      return {
+        plusPointLevel: Math.min(4, Math.max(0, plusLvl)),
+        multiplierLevel: Math.min(9, Math.max(0, multLvl)),
+      };
+    } catch {
+      return { plusPointLevel: 0, multiplierLevel: 0 };
+    }
+  }
+
+  function saveUpgrades() {
+    localStorage.setItem(STORAGE_KEYS.upgrades, JSON.stringify(upgrades));
+  }
+
   function saveLanguage(value) {
     localStorage.setItem(STORAGE_KEYS.language, value);
   }
@@ -342,6 +374,34 @@
     wrapBestEl.textContent = String(loadHighScore("wrap"));
   }
 
+  function updateUpgradesUI() {
+    plusPointLevelEl.textContent = `+${upgrades.plusPointLevel}`;
+    if (upgrades.plusPointLevel >= 4) {
+      buyPlusPointBtn.textContent = tx("max_level_reached");
+      buyPlusPointBtn.disabled = true;
+    } else {
+      const nextCost = PLUS_POINT_UPGRADE_COSTS[upgrades.plusPointLevel];
+      buyPlusPointBtn.disabled = false;
+      buyPlusPointBtn.textContent = tx("locked_with_cost", {
+        label: tx("buy_next_level"),
+        cost: nextCost,
+      });
+    }
+
+    multiplierLevelEl.textContent = `+${upgrades.multiplierLevel}x`;
+    if (upgrades.multiplierLevel >= 9) {
+      buyMultiplierBtn.textContent = tx("max_level_reached");
+      buyMultiplierBtn.disabled = true;
+    } else {
+      const nextMultiplierCost = MULTIPLIER_UPGRADE_COSTS[upgrades.multiplierLevel];
+      buyMultiplierBtn.disabled = false;
+      buyMultiplierBtn.textContent = tx("locked_with_cost", {
+        label: tx("buy_next_level"),
+        cost: nextMultiplierCost,
+      });
+    }
+  }
+
   function setLanguage(nextLanguage) {
     language = nextLanguage === "es" ? "es" : (nextLanguage === "en" ? "en" : "pt-BR");
     saveLanguage(language);
@@ -393,10 +453,13 @@
     const showingBackground = menuName === "background";
     const showingSnake = menuName === "snake";
     const showingDots = menuName === "dots";
-    customizeCategoriesPanel.classList.toggle("hidden", showingBackground || showingSnake || showingDots);
+    const showingUpgrades = menuName === "upgrades";
+    customizeCategoriesPanel.classList.toggle("hidden", showingBackground || showingSnake || showingDots || showingUpgrades);
     customizeBackgroundPanel.classList.toggle("hidden", !showingBackground);
     customizeSnakePanel.classList.toggle("hidden", !showingSnake);
     customizeDotsPanel.classList.toggle("hidden", !showingDots);
+    customizeUpgradesPanel.classList.toggle("hidden", !showingUpgrades);
+    if (showingUpgrades) updateUpgradesUI();
   }
 
   function setBoardBackground(nextBackground) {
@@ -554,11 +617,15 @@
     saveCoins(coins);
     saveHighScore("classic", 0);
     saveHighScore("wrap", 0);
+    upgrades.plusPointLevel = 0;
+    upgrades.multiplierLevel = 0;
+    saveUpgrades();
     setAllStoreLocked(true);
     highScore = loadHighScore(gameMode);
     updateScoreUI();
     updateCoinsUI();
     updateModeBestUI();
+    updateUpgradesUI();
   }
 
   function setGameMode(nextMode) {
@@ -586,7 +653,8 @@
       highScore = storedHighScore;
     }
     const multiplier = COIN_MULTIPLIERS[difficulty] || 1;
-    const gained = score * multiplier;
+    const globalUpgradeMultiplier = 1 + upgrades.multiplierLevel;
+    const gained = score * multiplier * globalUpgradeMultiplier;
     coins += gained;
     saveCoins(coins);
     updateScoreUI();
@@ -681,7 +749,7 @@
     snake.unshift(newHead);
 
     if (newHead.x === food.x && newHead.y === food.y) {
-      score += 1;
+      score += 1 + upgrades.plusPointLevel;
       stepMs = Math.max(MIN_STEP_MS, stepMs - SPEED_UP_MS);
       eatFx = 1;
       spawnFood();
@@ -882,6 +950,40 @@
       tryUnlockStoreItem("dotShape", key, DOT_SHAPE_COSTS, `${tx("shapes")} ${tx(SHAPE_NAME_KEYS[key])}`, setDotShape);
     });
   });
+  buyPlusPointBtn.addEventListener("click", () => {
+    if (upgrades.plusPointLevel >= 4) return;
+    const cost = PLUS_POINT_UPGRADE_COSTS[upgrades.plusPointLevel];
+    if (coins < cost) {
+      showMobilePopup(
+        tx("insufficient_coins"),
+        tx("need_coins_unlock", { cost, item: tx("upgrade_plus_points") })
+      );
+      return;
+    }
+    coins -= cost;
+    upgrades.plusPointLevel += 1;
+    saveCoins(coins);
+    saveUpgrades();
+    updateCoinsUI();
+    updateUpgradesUI();
+  });
+  buyMultiplierBtn.addEventListener("click", () => {
+    if (upgrades.multiplierLevel >= 9) return;
+    const cost = MULTIPLIER_UPGRADE_COSTS[upgrades.multiplierLevel];
+    if (coins < cost) {
+      showMobilePopup(
+        tx("insufficient_coins"),
+        tx("need_coins_unlock", { cost, item: tx("upgrade_multiplier") })
+      );
+      return;
+    }
+    coins -= cost;
+    upgrades.multiplierLevel += 1;
+    saveCoins(coins);
+    saveUpgrades();
+    updateCoinsUI();
+    updateUpgradesUI();
+  });
 
   playBtn.addEventListener("click", startGame);
   restartBtn.addEventListener("click", startGame);
@@ -900,11 +1002,13 @@
   openBackgroundMenuBtn.addEventListener("click", () => setCustomizeMenu("background"));
   openSnakeMenuBtn.addEventListener("click", () => setCustomizeMenu("snake"));
   openDotsMenuBtn.addEventListener("click", () => setCustomizeMenu("dots"));
+  openUpgradesMenuBtn.addEventListener("click", () => setCustomizeMenu("upgrades"));
   openDotsColorMenuBtn.addEventListener("click", () => setDotsSubmenu("color"));
   openDotsShapeMenuBtn.addEventListener("click", () => setDotsSubmenu("shape"));
   backFromBackgroundBtn.addEventListener("click", () => setCustomizeMenu("categories"));
   backFromSnakeBtn.addEventListener("click", () => setCustomizeMenu("categories"));
   backFromDotsBtn.addEventListener("click", () => setCustomizeMenu("categories"));
+  backFromUpgradesBtn.addEventListener("click", () => setCustomizeMenu("categories"));
   popupOkBtn.addEventListener("click", hideMobilePopup);
   devToolsBtn.addEventListener("click", openDevTools);
   closeDevToolsBtn.addEventListener("click", closeDevTools);
@@ -942,7 +1046,8 @@
   Promise.resolve(window.i18n?.init?.()).then(() => {
     highScore = loadHighScore(gameMode);
     coins = loadCoins();
-    unlockedStore = loadUnlockedStore();
+  unlockedStore = loadUnlockedStore();
+  upgrades = loadUpgrades();
     language = window.i18n?.getLanguage?.() || loadLanguage();
     highScoreEl.textContent = String(highScore);
     updateCoinsUI();
@@ -960,9 +1065,10 @@
     setBoardBackground("base");
     setSnakeSkin("base");
     setDotSkin("base");
-    setDotShape("circle");
-    setDotsSubmenu("color");
-    setLanguage(language);
-    render();
+  setDotShape("circle");
+  setDotsSubmenu("color");
+  updateUpgradesUI();
+  setLanguage(language);
+  render();
   });
 })();

@@ -66,7 +66,7 @@
             <div class="custom-grid">
               <button id="openBackgroundMenuBtn" class="custom-card" data-i18n="background">Background</button>
               <button id="openSnakeMenuBtn" class="custom-card" data-i18n="snake">Snake</button>
-              <div class="custom-card" data-i18n="upgrades">Upgrades</div>
+              <button id="openUpgradesMenuBtn" class="custom-card" data-i18n="upgrades">Upgrades</button>
               <button id="openDotsMenuBtn" class="custom-card" data-i18n="dots">Dots</button>
             </div>
           </div>
@@ -116,6 +116,15 @@
               </div>
             </div>
             <button id="backFromDotsBtn" class="btn btn-secondary" data-i18n="back">Back</button>
+          </div>
+
+          <div id="customizeUpgradesPanel" class="hidden">
+            <p class="custom-title" data-i18n="upgrades">Upgrades</p>
+            <p><span data-i18n="upgrade_plus_points">+1 point</span>: <strong id="plusPointLevel">+0</strong></p>
+            <button id="buyPlusPointBtn" class="btn" data-i18n="buy_next_level">Buy next level</button>
+            <p><span data-i18n="upgrade_multiplier">Multiplier</span>: <strong id="multiplierLevel">+0x</strong></p>
+            <button id="buyMultiplierBtn" class="btn" data-i18n="buy_next_level">Buy next level</button>
+            <button id="backFromUpgradesBtn" class="btn btn-secondary" data-i18n="back">Back</button>
           </div>
           <button id="backFromCustomizeBtn" class="btn btn-secondary" data-i18n="back_to_home">Back to Home</button>
         </div>

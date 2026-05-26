@@ -58,5 +58,9 @@
   "lang_es": "Spanish",
   "locked_with_cost": "{label} ({cost})",
   "need_coins_unlock": "You need {cost} coins to unlock {item}.",
-  "insufficient_coins": "Not enough coins"
+  "insufficient_coins": "Not enough coins",
+  "upgrade_plus_points": "+1 point",
+  "upgrade_multiplier": "Multiplier",
+  "buy_next_level": "Buy next level",
+  "max_level_reached": "Max level reached"
 }
